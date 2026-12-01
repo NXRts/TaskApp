@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -49,6 +50,113 @@ class AppTheme {
           isDark ? Brightness.light : Brightness.dark,
       systemNavigationBarContrastEnforced: false,
     );
+  }
+
+  static final Map<String, Timer> _snackBarDismissTimers = {};
+
+  /// Displays a high-contrast editorial floating [SnackBar] with a guaranteed
+  /// wall-clock auto-dismiss timer so Android accessibility services (`accessibleNavigation`)
+  /// never cause a snackbar with an action button (e.g. "Urungkan") to stick indefinitely.
+  static void showEditorialSnackBar(
+    BuildContext context, {
+    required String message,
+    String? actionLabel,
+    VoidCallback? onAction,
+    Duration duration = const Duration(seconds: 3),
+  }) {
+    if (!context.mounted) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    if (messenger == null) return;
+
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgCol = isDark ? darkSurfaceElevated : lightTextPrimary;
+    final borderCol = isDark ? darkBorder : const Color(0xFF27272A);
+    final actionBg = isDark
+        ? darkAccent.withValues(alpha: 0.18)
+        : Colors.white.withValues(alpha: 0.14);
+    final actionTextCol = isDark ? const Color(0xFF60A5FA) : const Color(0xFF93C5FD);
+
+    final timerKey = identityHashCode(messenger).toString();
+    _snackBarDismissTimers.remove(timerKey)?.cancel();
+    messenger.removeCurrentSnackBar();
+
+    late final ScaffoldFeatureController<SnackBar, SnackBarClosedReason> controller;
+    controller = messenger.showSnackBar(
+      SnackBar(
+        elevation: 6,
+        backgroundColor: bgCol,
+        behavior: SnackBarBehavior.floating,
+        margin: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        duration: duration,
+        dismissDirection: DismissDirection.horizontal,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(color: borderCol, width: 0.9),
+        ),
+        content: Row(
+          children: [
+            Expanded(
+              child: Text(
+                message,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500,
+                  color: Colors.white,
+                  height: 1.35,
+                ),
+              ),
+            ),
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(width: 10),
+              Material(
+                color: actionBg,
+                borderRadius: BorderRadius.circular(8),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(8),
+                  onTap: () {
+                    _snackBarDismissTimers.remove(timerKey)?.cancel();
+                    try {
+                      controller.close();
+                    } catch (_) {
+                      messenger.hideCurrentSnackBar();
+                    }
+                    onAction();
+                  },
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 11,
+                      vertical: 6,
+                    ),
+                    child: Text(
+                      actionLabel,
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: actionTextCol,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+
+    final timer = Timer(duration, () {
+      _snackBarDismissTimers.remove(timerKey);
+      try {
+        controller.close();
+      } catch (_) {}
+    });
+    _snackBarDismissTimers[timerKey] = timer;
+    controller.closed.whenComplete(() {
+      if (_snackBarDismissTimers[timerKey] == timer) {
+        _snackBarDismissTimers.remove(timerKey)?.cancel();
+      }
+    });
   }
 
   // --- THEME DATA ---
@@ -137,6 +245,19 @@ class AppTheme {
         fontWeight: FontWeight.w500,
       ),
     ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: lightTextPrimary,
+      contentTextStyle: const TextStyle(
+        fontSize: 12.5,
+        fontWeight: FontWeight.w500,
+        color: Colors.white,
+      ),
+      actionTextColor: const Color(0xFF93C5FD),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+      ),
+    ),
   );
 
   static ThemeData darkTheme = ThemeData(
@@ -214,6 +335,20 @@ class AppTheme {
         fontSize: 12,
         color: darkTextSecondary,
         fontWeight: FontWeight.w500,
+      ),
+    ),
+    snackBarTheme: SnackBarThemeData(
+      backgroundColor: darkSurfaceElevated,
+      contentTextStyle: const TextStyle(
+        fontSize: 12.5,
+        fontWeight: FontWeight.w500,
+        color: darkTextPrimary,
+      ),
+      actionTextColor: const Color(0xFF60A5FA),
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: const BorderSide(color: darkBorder, width: 0.8),
       ),
     ),
   );

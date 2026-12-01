@@ -738,6 +738,11 @@ void main() {
       expect(taskProvider.allTasks, isEmpty);
       expect(find.text('Tidak ada tugas'), findsOneWidget);
 
+      // Advance past the 3-second auto-dismiss timer so the SnackBar closes automatically
+      await tester.pump(const Duration(seconds: 4));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+
       await tester.runAsync(() async {
         await Hive.close();
         if (await tempDir.exists()) {

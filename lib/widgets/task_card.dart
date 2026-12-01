@@ -179,24 +179,15 @@ class _TaskCardState extends State<TaskCard>
     await taskProvider.toggleTaskStatus(task.id);
 
     if (!context.mounted) return;
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text(
-          wasCompleted
-              ? '↩️ Tugas "${task.title}" diaktifkan kembali'
-              : '✅ Tugas "${task.title}" selesai!',
-        ),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 3),
-        action: SnackBarAction(
-          label: 'Urungkan',
-          onPressed: () {
-            taskProvider.toggleTaskStatus(task.id);
-          },
-        ),
-      ),
+    AppTheme.showEditorialSnackBar(
+      context,
+      message: wasCompleted
+          ? '↩️ Tugas "${task.title}" diaktifkan kembali'
+          : '✅ Tugas "${task.title}" selesai!',
+      actionLabel: 'Urungkan',
+      onAction: () {
+        taskProvider.toggleTaskStatus(task.id);
+      },
     );
   }
 
@@ -386,14 +377,9 @@ class _TaskCardState extends State<TaskCard>
                     final deletedTitle = task.title;
                     await taskProvider.deleteTask(task.id);
                     if (context.mounted) {
-                      final messenger = ScaffoldMessenger.of(context);
-                      messenger.hideCurrentSnackBar();
-                      messenger.showSnackBar(
-                        SnackBar(
-                          content: Text('🗑️ Tugas "$deletedTitle" dihapus'),
-                          behavior: SnackBarBehavior.floating,
-                          duration: const Duration(seconds: 3),
-                        ),
+                      AppTheme.showEditorialSnackBar(
+                        context,
+                        message: '🗑️ Tugas "$deletedTitle" dihapus',
                       );
                     }
                   },
@@ -487,20 +473,13 @@ class _TaskCardState extends State<TaskCard>
 
     if (!context.mounted) return;
     final formatted = DateFormat('EEE, d MMM HH:mm').format(newDueDate);
-    final messenger = ScaffoldMessenger.of(context);
-    messenger.hideCurrentSnackBar();
-    messenger.showSnackBar(
-      SnackBar(
-        content: Text('📅 Deadline "${task.title}" dijadwalkan ke $label ($formatted)'),
-        behavior: SnackBarBehavior.floating,
-        duration: const Duration(seconds: 3),
-        action: SnackBarAction(
-          label: 'Urungkan',
-          onPressed: () {
-            taskProvider.rescheduleTask(task.id, previousDueDate);
-          },
-        ),
-      ),
+    AppTheme.showEditorialSnackBar(
+      context,
+      message: '📅 Deadline "${task.title}" dijadwalkan ke $label ($formatted)',
+      actionLabel: 'Urungkan',
+      onAction: () {
+        taskProvider.rescheduleTask(task.id, previousDueDate);
+      },
     );
   }
 
