@@ -1672,22 +1672,13 @@ class _FinanceScreenState extends State<FinanceScreen> {
                       final created =
                           await finance.recordQuickExpenseFromTemplate(tpl);
                       if (!context.mounted) return;
-                      final messenger = ScaffoldMessenger.of(context);
-                      messenger.hideCurrentSnackBar();
-                      messenger.showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            '⚡ Tercatat: ${tpl.title} ($amountLabel)',
-                          ),
-                          behavior: SnackBarBehavior.floating,
-                          duration: const Duration(seconds: 3),
-                          action: SnackBarAction(
-                            label: 'Urungkan',
-                            onPressed: () {
-                              finance.deleteTransaction(created.id);
-                            },
-                          ),
-                        ),
+                      AppTheme.showEditorialSnackBar(
+                        context,
+                        message: '⚡ Tercatat: ${tpl.title} ($amountLabel)',
+                        actionLabel: 'Urungkan',
+                        onAction: () {
+                          finance.deleteTransaction(created.id);
+                        },
                       );
                     },
                     child: Padding(
