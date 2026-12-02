@@ -1033,6 +1033,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                         showModalBottomSheet(
                           context: context,
                           isScrollControlled: true,
+                          useSafeArea: true,
                           backgroundColor: Colors.transparent,
                           builder: (_) => AddTaskModal(
                             initialDueDate: DateTime(
@@ -1497,6 +1498,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                 showModalBottomSheet(
                   context: context,
                   isScrollControlled: true,
+                  useSafeArea: true,
                   backgroundColor: Colors.transparent,
                   builder: (_) => AddTaskModal(
                     initialDueDate: DateTime(

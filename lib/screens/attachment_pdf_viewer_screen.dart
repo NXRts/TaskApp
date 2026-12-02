@@ -113,11 +113,15 @@ class _AttachmentPdfViewerScreenState extends State<AttachmentPdfViewerScreen> {
           const SizedBox(width: 4),
         ],
       ),
-      body: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: AppTheme.darkAccent, strokeWidth: 2),
-            )
-          : _buildPdfViewer(context, textPrimary, textSecondary),
+      body: SafeArea(
+        top: false,
+        bottom: true,
+        child: _isLoading
+            ? const Center(
+                child: CircularProgressIndicator(color: AppTheme.darkAccent, strokeWidth: 2),
+              )
+            : _buildPdfViewer(context, textPrimary, textSecondary),
+      ),
     );
   }
 

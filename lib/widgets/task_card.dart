@@ -212,17 +212,30 @@ class _TaskCardState extends State<TaskCard>
       useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (sheetCtx) {
-        return Container(
-          padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
-          decoration: BoxDecoration(
-            color: surfaceCol,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-            border: Border.all(color: borderCol, width: 0.8),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+        return SafeArea(
+          top: true,
+          bottom: false,
+          child: Container(
+            padding: EdgeInsets.fromLTRB(
+              20,
+              14,
+              20,
+              AppTheme.bottomSheetSafePadding(sheetCtx, extra: 22),
+            ),
+            decoration: BoxDecoration(
+              color: surfaceCol,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+              border: Border(
+                top: BorderSide(color: borderCol, width: 0.9),
+                left: BorderSide(color: borderCol, width: 0.8),
+                right: BorderSide(color: borderCol, width: 0.8),
+              ),
+            ),
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
               Center(
                 child: Container(
                   width: 36,
@@ -392,7 +405,9 @@ class _TaskCardState extends State<TaskCard>
               ),
             ],
           ),
-        );
+        ),
+      ),
+    );
       },
     );
   }

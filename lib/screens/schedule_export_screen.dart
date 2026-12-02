@@ -160,35 +160,39 @@ class _ScheduleExportScreenState extends State<ScheduleExportScreen>
           ],
         ),
       ),
-      body: TabBarView(
-        controller: _tabController,
-        children: [
-          // Tab 1: Wallpaper Lockscreen 9:16 Preview & Actions
-          _buildWallpaperTab(
-            context,
-            profile,
-            subjects,
-            is24Hour,
-            isDark,
-            textPrimary,
-            textSecondary,
-            borderCol,
-            accentCol,
-          ),
+      body: SafeArea(
+        top: false,
+        bottom: true,
+        child: TabBarView(
+          controller: _tabController,
+          children: [
+            // Tab 1: Wallpaper Lockscreen 9:16 Preview & Actions
+            _buildWallpaperTab(
+              context,
+              profile,
+              subjects,
+              is24Hour,
+              isDark,
+              textPrimary,
+              textSecondary,
+              borderCol,
+              accentCol,
+            ),
 
-          // Tab 2: PDF Study Summary Preview & Actions
-          _buildPdfTab(
-            context,
-            profile,
-            subjects,
-            tasks,
-            isDark,
-            textPrimary,
-            textSecondary,
-            accentCol,
-            borderCol,
-          ),
-        ],
+            // Tab 2: PDF Study Summary Preview & Actions
+            _buildPdfTab(
+              context,
+              profile,
+              subjects,
+              tasks,
+              isDark,
+              textPrimary,
+              textSecondary,
+              accentCol,
+              borderCol,
+            ),
+          ],
+        ),
       ),
     );
   }

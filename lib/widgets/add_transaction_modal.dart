@@ -190,16 +190,14 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
 
     final screenHeight = MediaQuery.of(context).size.height;
     final topPadding = MediaQuery.of(context).padding.top;
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final bottomSafeInset = AppTheme.bottomSystemAndKeyboardInset(context);
 
-    // Geser modal sedikit ke atas agar tombol Simpan tidak terpotong oleh navigasi bawah,
-    // tetap menyisakan jarak aman (~36px) di bawah status bar atas ponsel
     final maxModalHeight =
-        (screenHeight - topPadding - 36).clamp(0.0, screenHeight * 0.89);
+        (screenHeight - topPadding - 32).clamp(0.0, screenHeight * 0.92);
 
     return SafeArea(
       top: true,
-      bottom: true,
+      bottom: false,
       child: ConstrainedBox(
         constraints: BoxConstraints(
           maxHeight: maxModalHeight,
@@ -220,13 +218,14 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
             ],
           ),
           padding: EdgeInsets.only(
-            bottom: bottomInset + 14,
+            bottom: bottomSafeInset,
             left: 16,
             right: 16,
             top: 10,
           ),
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.only(bottom: 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,

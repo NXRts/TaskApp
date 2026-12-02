@@ -94,8 +94,11 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
           const SizedBox(width: 8),
         ],
       ),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 90),
+      body: SafeArea(
+        top: false,
+        bottom: true,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 48),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -195,7 +198,8 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
           ],
         ),
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildAttendanceStatusPill(Subject subject) {
@@ -309,6 +313,7 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
                 showModalBottomSheet(
                   context: context,
                   isScrollControlled: true,
+                  useSafeArea: true,
                   backgroundColor: Colors.transparent,
                   builder: (_) => const AddTaskModal(),
                 );

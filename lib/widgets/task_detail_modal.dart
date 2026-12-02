@@ -85,20 +85,36 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
     final textSecondary = isDark ? AppTheme.darkTextSecondary : AppTheme.lightTextSecondary;
     final borderCol = isDark ? AppTheme.darkBorder : AppTheme.lightBorder;
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-        border: Border.all(color: borderCol, width: 0.8),
-      ),
-      padding: EdgeInsets.only(
-        top: 12,
-        left: 20,
-        right: 20,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final topPadding = MediaQuery.paddingOf(context).top;
+    final maxModalHeight =
+        (screenHeight - topPadding - 32).clamp(0.0, screenHeight * 0.90);
+    final bottomSafeInset = AppTheme.bottomSystemAndKeyboardInset(context);
+
+    return SafeArea(
+      top: true,
+      bottom: false,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxModalHeight),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardTheme.color,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+            border: Border(
+              top: BorderSide(color: borderCol, width: 0.9),
+              left: BorderSide(color: borderCol, width: 0.8),
+              right: BorderSide(color: borderCol, width: 0.8),
+            ),
+          ),
+          padding: EdgeInsets.only(
+            top: 12,
+            left: 20,
+            right: 20,
+            bottom: bottomSafeInset,
+          ),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 24),
+            child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -262,17 +278,21 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
 
             // Sub-tugas Section
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'SUB-TUGAS',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
-                    color: textSecondary,
+                Expanded(
+                  child: Text(
+                    'SUB-TUGAS',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.1,
+                      color: textSecondary,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 Text(
                   '${currentTask.completedSubtasksCount} dari ${currentTask.subtasks.length} Selesai',
                   style: TextStyle(fontSize: 11, color: textSecondary),
@@ -388,17 +408,21 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
             // Attachments Section
             const SizedBox(height: 18),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text(
-                  'LAMPIRAN & DOKUMEN TUGAS',
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 1.1,
-                    color: textSecondary,
+                Expanded(
+                  child: Text(
+                    'LAMPIRAN & DOKUMEN TUGAS',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.1,
+                      color: textSecondary,
+                    ),
                   ),
                 ),
+                const SizedBox(width: 8),
                 InkWell(
                   borderRadius: BorderRadius.circular(5),
                   onTap: () async {
@@ -588,6 +612,8 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
           ],
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }

@@ -150,14 +150,29 @@ class _TimetableMatrixViewState extends State<TimetableMatrixView> {
 
     showModalBottomSheet(
       context: context,
-      backgroundColor: isDark ? AppTheme.darkSurface : Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-      ),
+      isScrollControlled: true,
+      useSafeArea: true,
+      backgroundColor: Colors.transparent,
       builder: (ctx) {
         return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+          top: true,
+          bottom: false,
+          child: Container(
+            decoration: BoxDecoration(
+              color: isDark ? AppTheme.darkSurface : Colors.white,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+              border: Border(
+                top: BorderSide(color: borderCol, width: 0.9),
+                left: BorderSide(color: borderCol, width: 0.8),
+                right: BorderSide(color: borderCol, width: 0.8),
+              ),
+            ),
+            padding: EdgeInsets.fromLTRB(
+              20,
+              12,
+              20,
+              AppTheme.bottomSheetSafePadding(ctx, extra: 22),
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -264,6 +279,7 @@ class _TimetableMatrixViewState extends State<TimetableMatrixView> {
                           showModalBottomSheet(
                             context: context,
                             isScrollControlled: true,
+                            useSafeArea: true,
                             backgroundColor: Colors.transparent,
                             builder: (_) => const AddTaskModal(),
                           );
