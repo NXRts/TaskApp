@@ -19,6 +19,8 @@
 * **Kartu Briefing Kampus Harian & Hitung Mundur Kelas Terdekat (*Smart Daily Campus Briefing*)**:
   * Menampilkan hitung mundur kelas kuliah terdekat hari ini (`Mulai dalam X mnt`) atau status kelas yang sedang berlangsung (`Sedang Berlangsung • sisa X mnt`) langsung di Beranda lengkap dengan ruangan, jam, dan dosen pengampu.
   * Dilengkapi pengingat pengisian presensi pasca-kuliah, sorotan tugas prioritas terdekat, serta 2 tombol pintasan 1-ketuk: **`[ ✓ Isi Presensi (P-n) ]`** dan **`[ 🎯 Fokus Tugas Ini ]`**.
+* **Baris Filter Cerdas per Mata Kuliah & Jenis Tugas (*Smart Subject & TaskType Filter Bar*)**:
+  * Saring daftar tugas di Beranda secara instan berdasarkan **Mata Kuliah aktif** (dengan indikator titik warna matkul) dan **Jenis Tugas** (*Praktikum, Kuis, Kelompok, UTS / UAS, Individu*) yang bekerja selaras dengan pencarian dan tab status, lengkap dengan tombol cepat **`Reset Filter`**.
 * **Mode Akademik & Personal**:
   * Kelompokkan tugas berdasarkan **Mata Kuliah** aktif (*Tugas Individu, Tugas Kelompok, Kuis, UTS/UAS, Laporan Praktikum*) maupun aktivitas personal harian.
   * Pecah tugas besar menjadi **Sub-tugas** dengan indikator progres persentase dinamis dan penanda warna urgensi deadline.
@@ -47,7 +49,7 @@
 
 * **Manajemen Mata Kuliah & SKS**: Kelola nama matkul, kode, dosen pengampu, ruangan, bobot SKS, hari, jam kuliah, dan label warna kustom.
 * **Matriks Jadwal Kuliah Mingguan Visual**: Grid jadwal Senin–Sabtu (`06:00–16:00`) dengan blok warna proporsional dan penyorotan otomatis celah waktu belajar kosong (*Free Study Window*).
-* **Attendance Sentinel (Presensi 16 Pertemuan)**: Lacak status kehadiran per pertemuan (*Hadir, Sakit, Izin, Alfa*) dengan kalkulasi otomatis batas aman minimal kehadiran 75% dan sisa kuota absen.
+* **Attendance Sentinel (Presensi 16 Pertemuan & Editorial Bottom Sheet)**: Lacak status kehadiran per pertemuan (*Hadir, Sakit, Izin, Alfa*) melalui *floating bottom sheet* editorial interaktif (`Ke-N` stepper & chip cepat `P1–P16`) dengan kalkulasi otomatis batas aman minimal kehadiran 75% dan sisa kuota absen.
 
 ### 4. Kalender Bulanan Penuh, Strip Mingguan & Garis Waktu Harian 24 Jam
 
@@ -60,6 +62,7 @@
 ### 5. FinTrack Mahasiswa (Buku Kas & Uang Harian Anak Kos)
 
 * **Kalkulator *Safe-to-Spend Today***: Menghitung batas aman pengeluaran makan & kebutuhan harian berdasarkan sisa saldo, anggaran amplop, dan sisa hari pada bulan berjalan.
+* **Chip Pencatatan Pengeluaran Berulang 1-Ketuk (*1-Tap Frequent Expense Chips*)**: Menampilkan deretan chip otomatis dari riwayat pengeluaran terpopuler mahasiswa (atau *preset* pintar anak kos) untuk mencatat pengeluaran harian dalam 1 ketukan lengkap dengan `SnackBar` tombol **Urungkan** (*Undo*).
 * **Multi-Dompet & Live Currency Formatter**: Kelola saldo **Tunai**, **Bank**, dan **E-Wallet** dengan pemformatan titik ribuan Rupiah otomatis saat mengetik.
 * **Amplop Anggaran Bulanan (*Envelope Budgeting*)**: Pantau penyerapan anggaran *Kos & Tagihan*, *Makan Harian*, *Kebutuhan Kuliah*, dan *Self-Reward*.
 * **Patungan & Piutang Teman (*Split Bill & IOU Tracker*)**: Catat uang talangan teman atau pinjaman lengkap dengan aksi 1-ketuk **Tandai Lunas** dan analisis arus kas bulanan.

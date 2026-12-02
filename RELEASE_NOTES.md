@@ -1,39 +1,45 @@
-# TaskApp v2.9.0 — Smart Daily Campus Briefing & Gapless Native Multi-Track Ambient Audio Engine
+# TaskApp v2.10.0 — Smart Filter Bar, 1-Tap FinTrack Expense Chips & Editorial Attendance Sheet
 
-> **TaskApp v2.9.0** menghadirkan fitur **Kartu Briefing Kampus Harian & Hitung Mundur Kelas Berikutnya (*Smart Daily Campus Briefing*)** langsung di Beranda, serta meningkatkan mesin audio **Ambient Sounds** di ponsel Android dengan **Dedicated Native Kotlin `AudioTrack` PCM Mixer Thread** dan **2.5-Second Dual-Head Circular Crossfade** sehingga ke-9 suara alam dapat berbunyi secara simultan dengan perpindahan *loop* yang 100% mulus tanpa jeda.
+> **TaskApp v2.10.0** menghadirkan **Baris Filter Cerdas Beranda per Mata Kuliah & Jenis Tugas**, **Chip Pencatatan Pengeluaran Berulang 1-Ketuk di FinTrack**, perombakan penuh **Modal Presensi Perkuliahan menjadi *Modern Editorial Bottom Sheet***, serta perlindungan menyeluruh ***Edge-to-Edge System Navigation Bar*** di ponsel Android agar seluruh tombol bawah bebas dari salah ketuk.
 >
 > Pembaruan ini ditandatangani dengan **Keystore Resmi Permanen** (`taskapp-release.jks`), sehingga Anda dapat **langsung mengunduh berkas APK dan menekan "Update" tanpa perlu mencopot aplikasi sebelumnya. Seluruh data perkuliahan, tugas, lampiran, presensi, setelan Ambient Sounds, statistik belajar, dan buku kas FinTrack Anda tetap aman 100%**.
 
 ---
 
-## ✨ Apa yang Baru di Versi 2.9.0 (Changelog)
+## ✨ Apa yang Baru di Versi 2.10.0 (Changelog)
 
-### 1. 🌅 Kartu Briefing Kampus Harian & Hitung Mundur Kelas Terdekat (`SummaryCard` & `DailyCampusBriefingHelper`)
+### 1. 🗂️ Filter Cerdas Beranda per Mata Kuliah & Jenis Tugas (*Smart Subject & TaskType Filter Bar*)
 
-- **Hitung Mundur & Status Perkuliahan Real-Time di Beranda**:
-  - Memaksimalkan `SummaryCard` di Beranda untuk mengevaluasi jadwal kuliah hari ini terhadap waktu saat ini secara otomatis:
-    - 🟢 **Sedang Berlangsung (`sisa X mnt`)**: Menampilkan sisa waktu kuliah yang sedang berjalan beserta ruangan dan dosen pengampu.
-    - 🟡 **Mulai dalam `X mnt / jam`**: Menampilkan hitung mundur menuju kelas terdekat hari ini.
-    - 🟠 **Kuliah Selesai • Belum Isi Presensi** (atau **Presensi Tercatat**): Mengingatkan pengisian presensi setelah jam kuliah hari ini berakhir.
-    - 🔵 **Jadwal Berikutnya**: Menampilkan jadwal kuliah hari terdekat berikutnya jika hari ini bebas perkuliahan.
-  - Menampilkan badge **`N Kuliah Hari Ini`** berdampingan dengan **`X SKS Aktif`**.
-- **Sorotan Tugas Prioritas & Tombol Pintasan 1-Ketuk**:
-  - Menampilkan baris **`Fokus Prioritas`** untuk tugas aktif dengan tenggat paling dekat.
-  - **`[ ✓ Isi Presensi (P-n) ]`**: Membuka dialog pencatatan presensi `RecordAbsenceDialog` langsung dari Beranda dengan nomor pertemuan berikutnya (`P1..P16`) yang otomatis terpilih.
-  - **`[ 🎯 Fokus Tugas Ini ]`**: Langsung berpindah ke tab **Fokus Belajar (Pomodoro)** dengan tugas prioritas tersebut otomatis terpilih sebagai target fokus.
+- **Penyaringan Kontekstual Instan di Beranda (`HomeScreen` & `TaskProvider`)**:
+  - Menyaring daftar tugas secara *real-time* berdasarkan **Mata Kuliah aktif** (dilengkapi indikator titik warna masing-masing matkul) dan **Jenis Tugas** (**Praktikum**, **Kuis**, **Kelompok**, **UTS / UAS**, **Individu**).
+  - Bekerja selaras dengan kolom pencarian kata kunci serta tab status (*Aktif / Terlambat / Selesai*), lengkap dengan chip dinamis **`Reset Filter`** untuk menghapus seluruh filter kontekstual dalam 1 ketukan.
 
-### 2. 🎧 Mesin Audio Native Multi-Track Android & Gapless Circular Crossfade (`MainActivity.kt` & `AmbientSoundService`)
+### 2. ⚡ Chip Pencatatan Pengeluaran Berulang 1-Ketuk di FinTrack (*1-Tap Frequent Expense Chips*)
 
-- **Pemutaran Simultan 9 Suara di HP Android Tanpa Konflik *AudioFocus***:
-  - Menggantikan pemutar multi-instance `MediaPlayer` dengan **Dedicated Native Kotlin `AudioTrack` (`MODE_STREAM`) Mixer Thread (`TaskAppAmbientMixerThread`)** berprioritas tinggi (`Thread.MAX_PRIORITY`).
-  - Seluruh 9 suara alam dicampur secara *real-time* pada tingkat sampel 16-bit PCM (`16000 Hz`) ke dalam satu saluran output perangkat keras, sehingga menekan **`Play All`** atau menyalakan beberapa suara sekaligus di HP Android memutar seluruh suara secara bersamaan dengan kontrol volume individual dan *Master Volume* yang responsif.
-- **Perpindahan *Infinite Loop* Mulus Tanpa Terputus (*2.5s Dual-Head Equal-Power Circular Crossfade*)**:
-  - Saat *cursor* audio memasuki 2.5 detik terakhir sebelum ujung berkas, mesin memadukan ekor audio dan awal audio secara simultan menggunakan kurva daya konstan ($\cos/\sin$), menghasilkan perputaran tanpa hentakan, tanpa klik, dan tanpa jeda sedikit pun.
+- **Deretan Chip `CATAT CEPAT 1-KETUK` Otomatis (`FinanceProvider` & `FinanceScreen`)**:
+  - Memanfaatkan riwayat `FinanceTransaction` lokal di Hive untuk mengekstrak pengeluaran harian mahasiswa yang paling sering berulang (seperti makan siang, kopi, air galon, atau parkir) beserta *preset* awal pintar saat riwayat masih kosong.
+  - Satu ketukan langsung mencatat transaksi ke dompet terkait, memperbarui kalkulasi *Safe-to-Spend Hari Ini*, dan memunculkan notifikasi konfirmasi lengkap dengan tombol **`Urungkan`** (*Undo*).
+
+### 3. 📋 Redesain Modal Presensi Perkuliahan Bergaya Editorial (*Editorial Attendance Bottom Sheet*)
+
+- **Floating Bottom Sheet Serasi dengan FinTrack (`RecordAbsenceDialog`)**:
+  - Menggantikan dialog standar menjadi *floating bottom sheet* modern lengkap dengan *drag handle*, nama mata kuliah, dan informasi sisa kuota absen.
+  - **Kartu Fokus `PERTEMUAN PERKULIAHAN`**: Beraksen warna dinamis sesuai status kehadiran aktif, dilengkapi indikator besar **`Ke-N`**, tombol stepper **`[-]` / `[+]`**, dan deretan chip cepat **`P1`–`P16`** dengan titik penanda pertemuan yang sudah tercatat.
+  - **Grid 2×2 `PILIH STATUS KEHADIRAN` Kontras Tinggi**: Ikon semantik (*Hadir*, *Sakit*, *Izin*, *Alfa*) tampil cerah dan mudah dibaca di *dark mode* maupun *light mode*, dipadukan dengan kolom catatan *filled*, pil tanggal ringkas, dan tombol aksi dinamis + **`Reset`**.
+
+### 4. 📱 Perlindungan *Navigation Bar* HP Android & Penyempurnaan UI Mobile
+
+- **Bebas Tertimpa *System Navigation Bar* (`AppTheme.bottomSystemAndKeyboardInset`)**:
+  - Seluruh *modal bottom sheet* (Detail Tugas, Buat/Edit Tugas, Tunda/Hapus Tugas, Pemilih Lampiran, Presensi, FinTrack, Selesai Sesi Fokus, dan Slot Jeda Kosong) serta halaman penuh sekunder kini menghitung tinggi *navigation bar* Android (3 tombol maupun gestur) dan *keyboard* secara presisi, sehingga tombol paling bawah tidak lagi tertimpa tombol *Back/Home/Recents* HP.
+- **`SnackBar` Editorial Kontras Tinggi & *Auto-Dismiss* 3 Detik (`AppTheme.showEditorialSnackBar`)**:
+  - Memperjelas keterbacaan tombol **`Urungkan`** dengan pil kontras tinggi serta menambahkan *timer* penutup otomatis 3 detik yang dijamin menutup notifikasi meskipun fitur aksesibilitas Android aktif.
+- **Perbaikan *Overflow* Layar Sempit**:
+  - Merapikan *header* `SummaryCard`, kartu utama *Safe-to-Spend* FinTrack, dan label pada modal tugas agar tampil bersih tanpa teks terpotong di berbagai ukuran layar ponsel.
 
 ---
 
 ## 📲 Panduan Instalasi & Pembaruan
 
-1. Unduh berkas **`TaskApp-v2.9.0.apk`** dari daftar **Assets** di bawah.
+1. Unduh berkas **`TaskApp-v2.10.0.apk`** dari daftar **Assets** di bawah.
 2. Buka berkas APK di ponsel Android Anda dan pilih tombol **"Update"**.
-3. Aplikasi akan langsung terbarukan ke **v2.9.0**. Seluruh data tugas, lampiran berkas, catatan akademik, statistik belajar, dan keuangan Anda tetap utuh 100%.
+3. Aplikasi akan langsung terbarukan ke **v2.10.0**. Seluruh data tugas, lampiran berkas, catatan akademik, statistik belajar, dan keuangan Anda tetap utuh 100%.
