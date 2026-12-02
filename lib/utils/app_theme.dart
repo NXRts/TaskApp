@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -50,6 +51,27 @@ class AppTheme {
           isDark ? Brightness.light : Brightness.dark,
       systemNavigationBarContrastEnforced: false,
     );
+  }
+
+  /// Returns the height obstructed at the bottom of the window by either
+  /// the Android system navigation bar (3-button / gesture bar in edge-to-edge mode)
+  /// or the on-screen soft keyboard (`viewInsets.bottom`), without double-counting.
+  static double bottomSystemAndKeyboardInset(BuildContext context) {
+    final mq = MediaQuery.of(context);
+    final systemNavBottom = math.max(
+      mq.padding.bottom,
+      mq.viewPadding.bottom,
+    );
+    return math.max(mq.viewInsets.bottom, systemNavBottom);
+  }
+
+  /// Computes safe bottom padding for bottom sheets and bottom panels so interactive
+  /// buttons never sit behind the phone's navigation bar or keyboard.
+  static double bottomSheetSafePadding(
+    BuildContext context, {
+    double extra = 20,
+  }) {
+    return bottomSystemAndKeyboardInset(context) + extra;
   }
 
   static final Map<String, Timer> _snackBarDismissTimers = {};

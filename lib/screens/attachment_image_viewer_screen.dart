@@ -166,23 +166,27 @@ class _AttachmentImageViewerScreenState extends State<AttachmentImageViewerScree
           const SizedBox(width: 4),
         ],
       ),
-      body: _isLoading
-          ? const Center(
-              child: CircularProgressIndicator(color: AppTheme.darkAccent, strokeWidth: 2),
-            )
-          : GestureDetector(
-              onDoubleTapDown: _handleDoubleTapDown,
-              onDoubleTap: _handleDoubleTap,
-              child: Center(
-                child: InteractiveViewer(
-                  transformationController: _transformationController,
-                  minScale: 0.5,
-                  maxScale: 5.0,
-                  boundaryMargin: const EdgeInsets.all(40),
-                  child: _buildImageContent(),
+      body: SafeArea(
+        top: false,
+        bottom: true,
+        child: _isLoading
+            ? const Center(
+                child: CircularProgressIndicator(color: AppTheme.darkAccent, strokeWidth: 2),
+              )
+            : GestureDetector(
+                onDoubleTapDown: _handleDoubleTapDown,
+                onDoubleTap: _handleDoubleTap,
+                child: Center(
+                  child: InteractiveViewer(
+                    transformationController: _transformationController,
+                    minScale: 0.5,
+                    maxScale: 5.0,
+                    boundaryMargin: const EdgeInsets.all(40),
+                    child: _buildImageContent(),
+                  ),
                 ),
               ),
-            ),
+      ),
     );
   }
 

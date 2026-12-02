@@ -146,16 +146,29 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) {
-        return Container(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 32),
-          decoration: BoxDecoration(
-            color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
-            border: Border.all(color: borderCol, width: 0.8),
-          ),
-          child: Column(
+        return SafeArea(
+          top: true,
+          bottom: false,
+          child: Container(
+            padding: EdgeInsets.fromLTRB(
+              24,
+              20,
+              24,
+              AppTheme.bottomSheetSafePadding(ctx, extra: 24),
+            ),
+            decoration: BoxDecoration(
+              color: isDark ? AppTheme.darkSurface : AppTheme.lightSurface,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+              border: Border(
+                top: BorderSide(color: borderCol, width: 0.9),
+                left: BorderSide(color: borderCol, width: 0.8),
+                right: BorderSide(color: borderCol, width: 0.8),
+              ),
+            ),
+            child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Container(
@@ -241,7 +254,8 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
               ),
             ],
           ),
-        );
+        ),
+      );
       },
     );
   }
@@ -332,8 +346,11 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
           const SizedBox(width: 8),
         ],
       ),
-      body: Column(
-        children: [
+      body: SafeArea(
+        top: false,
+        bottom: true,
+        child: Column(
+          children: [
           // Top Section Switcher inside Fokus menu: Pomodoro vs Ambient vs Statistik
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -563,7 +580,8 @@ class _PomodoroScreenState extends State<PomodoroScreen> {
           ),
         ],
       ),
-    );
+    ),
+  );
   }
 
   Widget _buildSectionTab({

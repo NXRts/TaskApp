@@ -268,22 +268,38 @@ class _AddTaskModalState extends State<AddTaskModal> {
       _selectedSubjectId = subjects.first.id;
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        color: Theme.of(context).cardTheme.color,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
-        border: Border.all(color: borderCol, width: 0.8),
-      ),
-      padding: EdgeInsets.only(
-        top: 12,
-        left: 20,
-        right: 20,
-        bottom: MediaQuery.of(context).viewInsets.bottom + 24,
-      ),
-      child: Form(
-        key: _formKey,
-        child: SingleChildScrollView(
-          child: Column(
+    final screenHeight = MediaQuery.sizeOf(context).height;
+    final topPadding = MediaQuery.paddingOf(context).top;
+    final maxModalHeight =
+        (screenHeight - topPadding - 32).clamp(0.0, screenHeight * 0.90);
+    final bottomSafeInset = AppTheme.bottomSystemAndKeyboardInset(context);
+
+    return SafeArea(
+      top: true,
+      bottom: false,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxModalHeight),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Theme.of(context).cardTheme.color,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+            border: Border(
+              top: BorderSide(color: borderCol, width: 0.9),
+              left: BorderSide(color: borderCol, width: 0.8),
+              right: BorderSide(color: borderCol, width: 0.8),
+            ),
+          ),
+          padding: EdgeInsets.only(
+            top: 12,
+            left: 20,
+            right: 20,
+            bottom: bottomSafeInset,
+          ),
+          child: Form(
+            key: _formKey,
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.only(bottom: 24),
+              child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -437,6 +453,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
                 const SizedBox(height: 6),
                 if (subjects.isNotEmpty)
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     value: _selectedSubjectId,
                     style: TextStyle(fontSize: 13, color: textPrimary),
                     decoration: InputDecoration(
@@ -461,7 +478,13 @@ class _AddTaskModalState extends State<AddTaskModal> {
                               decoration: BoxDecoration(color: sub.color, shape: BoxShape.circle),
                             ),
                             const SizedBox(width: 8),
-                            Text(sub.name),
+                            Expanded(
+                              child: Text(
+                                sub.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
                           ],
                         ),
                       );
@@ -498,6 +521,8 @@ class _AddTaskModalState extends State<AddTaskModal> {
                       icon: Icon(Icons.calendar_today, size: 14, color: textSecondary),
                       label: Text(
                         DateFormatter.formatShortDate(_dueDate),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 12, color: textPrimary),
                       ),
                       onPressed: _pickDate,
@@ -514,6 +539,8 @@ class _AddTaskModalState extends State<AddTaskModal> {
                       icon: Icon(Icons.access_time, size: 14, color: textSecondary),
                       label: Text(
                         DateFormatter.formatTime(_dueDate),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(fontSize: 12, color: textPrimary),
                       ),
                       onPressed: _pickTime,
@@ -569,14 +596,18 @@ class _AddTaskModalState extends State<AddTaskModal> {
 
               // Sub-tugas Section with Quick Templates
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Sub-tugas (Langkah Pengerjaan)',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: textSecondary),
+                  Expanded(
+                    child: Text(
+                      'Sub-tugas (Langkah Pengerjaan)',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: textSecondary),
+                    ),
                   ),
                   // Quick Template Trigger
-                  if (_subtasks.isEmpty)
+                  if (_subtasks.isEmpty) ...[
+                    const SizedBox(width: 8),
                     PopupMenuButton<String>(
                       tooltip: 'Pilih Template Langkah',
                       child: Row(
@@ -626,6 +657,7 @@ class _AddTaskModalState extends State<AddTaskModal> {
                         PopupMenuItem(value: 'resume', child: Text('📝 Resume Jurnal / Buku')),
                       ],
                     ),
+                  ],
                 ],
               ),
               const SizedBox(height: 6),
@@ -711,9 +743,13 @@ class _AddTaskModalState extends State<AddTaskModal> {
                         color: textSecondary,
                       ),
                       const SizedBox(width: 4),
-                      Text(
-                        _showAdvanced ? 'Sembunyikan Opsi Tambahan' : 'Tambah Lampiran & Catatan Dosen',
-                        style: TextStyle(fontSize: 11.5, color: textSecondary, fontWeight: FontWeight.w500),
+                      Expanded(
+                        child: Text(
+                          _showAdvanced ? 'Sembunyikan Opsi Tambahan' : 'Tambah Lampiran & Catatan Dosen',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(fontSize: 11.5, color: textSecondary, fontWeight: FontWeight.w500),
+                        ),
                       ),
                     ],
                   ),
@@ -723,15 +759,18 @@ class _AddTaskModalState extends State<AddTaskModal> {
               if (_showAdvanced) ...[
                 const SizedBox(height: 12),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'LAMPIRAN BERKAS & FOTO TUGAS',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.1,
-                        color: textSecondary,
+                    Expanded(
+                      child: Text(
+                        'LAMPIRAN BERKAS & FOTO TUGAS',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.1,
+                          color: textSecondary,
+                        ),
                       ),
                     ),
                     if (_isAttaching)
@@ -885,7 +924,9 @@ class _AddTaskModalState extends State<AddTaskModal> {
           ),
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 
   Widget _buildCategorySegment({

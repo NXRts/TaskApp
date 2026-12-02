@@ -17,6 +17,8 @@ import 'package:taskapp/screens/home_screen.dart';
 import 'package:taskapp/services/storage_service.dart';
 import 'package:taskapp/widgets/summary_card.dart';
 import 'package:taskapp/widgets/task_card.dart';
+import 'package:taskapp/widgets/task_detail_modal.dart';
+import 'package:taskapp/widgets/add_task_modal.dart';
 import 'package:taskapp/widgets/timetable_matrix_view.dart';
 import 'package:taskapp/screens/calendar_screen.dart';
 import 'package:taskapp/services/schedule_export_service.dart';
@@ -1047,6 +1049,142 @@ void main() {
       expect(find.text('Modul Linux Kernel'), findsOneWidget);
       expect(find.text('Kuis Scheduling CPU'), findsOneWidget);
       expect(find.text('Praktikum SQL Join'), findsOneWidget);
+
+      await tester.runAsync(() async {
+        await Hive.close();
+        if (await tempDir.exists()) {
+          await tempDir.delete(recursive: true);
+        }
+      });
+    });
+  });
+
+  group('Android 3-Button System Navigation Bar Safe Clearance', () {
+    testWidgets(
+        'Bottom sheets keep primary action buttons strictly above 48dp Android navigation bar',
+        (tester) async {
+      late Directory tempDir;
+      late StorageService storage;
+      late TaskProvider taskProvider;
+      late SubjectProvider subjectProvider;
+
+      await tester.runAsync(() async {
+        tempDir = await Directory.systemTemp.createTemp('nav_bar_safe_test_');
+        Hive.init(tempDir.path);
+        for (final boxName in [
+          StorageService.tasksBoxName,
+          StorageService.subjectsBoxName,
+          StorageService.settingsBoxName,
+          StorageService.financeBoxName,
+          StorageService.financeTransactionsBoxName,
+          StorageService.financeLoansBoxName,
+        ]) {
+          await Hive.openBox(boxName, bytes: Uint8List(0));
+        }
+        storage = StorageService();
+        await storage.init(customPath: tempDir.path);
+        await storage.setTaskRemindersEnabled(false);
+        taskProvider = TaskProvider(storage);
+        subjectProvider = SubjectProvider(storage);
+      });
+
+      final completedTask = TaskItem(
+        id: 't-completed-nav',
+        title: 'Laporan Akhir Praktikum',
+        dueDate: DateTime.now().add(const Duration(days: 1)),
+        isCompleted: true,
+      );
+      await taskProvider.addTask(completedTask);
+
+      // Simulate 360x800 phone with 48dp Android 3-button navigation bar at bottom
+      tester.view.devicePixelRatio = 3.0;
+      tester.view.physicalSize = const Size(360 * 3, 800 * 3);
+      tester.view.padding = const FakeViewPadding(top: 28 * 3, bottom: 48 * 3);
+      tester.view.viewPadding = const FakeViewPadding(top: 28 * 3, bottom: 48 * 3);
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+        tester.view.resetPadding();
+        tester.view.resetViewPadding();
+      });
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<TaskProvider>.value(value: taskProvider),
+            ChangeNotifierProvider<SubjectProvider>.value(value: subjectProvider),
+          ],
+          child: MaterialApp(
+            home: Builder(
+              builder: (ctx) => Scaffold(
+                body: Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ElevatedButton(
+                        onPressed: () {
+                          showModalBottomSheet(
+                            context: ctx,
+                            isScrollControlled: true,
+                            useSafeArea: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (_) => TaskDetailModal(task: completedTask),
+                          );
+                        },
+                        child: const Text('Open Detail'),
+                      ),
+                      ElevatedButton(
+                        onPressed: () {
+                          showModalBottomSheet(
+                            context: ctx,
+                            isScrollControlled: true,
+                            useSafeArea: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (_) => const AddTaskModal(),
+                          );
+                        },
+                        child: const Text('Open Add'),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // 1. Open TaskDetailModal -> verify 'Buka Kembali Tugas' sits >=20dp above y=752 (top of 48dp nav bar)
+      await tester.tap(find.text('Open Detail'));
+      await tester.pumpAndSettle();
+
+      final reopenBtn = find.widgetWithText(ElevatedButton, 'Buka Kembali Tugas');
+      expect(reopenBtn, findsOneWidget);
+      final reopenBottomY = tester.getBottomLeft(reopenBtn).dy;
+      expect(
+        reopenBottomY,
+        lessThanOrEqualTo(800.0 - 48.0 - 20.0),
+        reason: 'Buka Kembali Tugas must clear the 48dp Android navigation bar by at least 20dp',
+      );
+
+      Navigator.of(tester.element(reopenBtn)).pop();
+      await tester.pumpAndSettle();
+
+      // 2. Open AddTaskModal -> verify 'Buat Tugas' sits >=20dp above y=752 after scrolling to bottom
+      await tester.tap(find.text('Open Add'));
+      await tester.pumpAndSettle();
+
+      final createBtn = find.widgetWithText(ElevatedButton, 'Buat Tugas');
+      await tester.ensureVisible(createBtn);
+      await tester.pumpAndSettle();
+
+      final createBottomY = tester.getBottomLeft(createBtn).dy;
+      expect(
+        createBottomY,
+        lessThanOrEqualTo(800.0 - 48.0 - 20.0),
+        reason: 'Buat Tugas must clear the 48dp Android navigation bar by at least 20dp',
+      );
 
       await tester.runAsync(() async {
         await Hive.close();

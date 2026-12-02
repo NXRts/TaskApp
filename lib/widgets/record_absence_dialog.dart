@@ -215,15 +215,15 @@ class _RecordAbsenceDialogState extends State<RecordAbsenceDialog> {
 
     final screenHeight = MediaQuery.of(context).size.height;
     final topPadding = MediaQuery.of(context).padding.top;
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final bottomSafeInset = AppTheme.bottomSystemAndKeyboardInset(context);
     final maxModalHeight =
-        (screenHeight - topPadding - 36).clamp(0.0, screenHeight * 0.89);
+        (screenHeight - topPadding - 32).clamp(0.0, screenHeight * 0.92);
 
     return Material(
       color: Colors.transparent,
       child: SafeArea(
         top: true,
-        bottom: true,
+        bottom: false,
         child: ConstrainedBox(
           constraints: BoxConstraints(maxHeight: maxModalHeight),
           child: Container(
@@ -243,13 +243,14 @@ class _RecordAbsenceDialogState extends State<RecordAbsenceDialog> {
               ],
             ),
             padding: EdgeInsets.only(
-              bottom: bottomInset + 14,
+              bottom: bottomSafeInset,
               left: 16,
               right: 16,
               top: 10,
             ),
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.only(bottom: 20),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,

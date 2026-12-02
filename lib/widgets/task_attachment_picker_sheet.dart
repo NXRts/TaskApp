@@ -20,6 +20,7 @@ class TaskAttachmentPickerSheet extends StatelessWidget {
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
+      useSafeArea: true,
       builder: (_) => const TaskAttachmentPickerSheet(),
     );
 
@@ -73,7 +74,7 @@ class TaskAttachmentPickerSheet extends StatelessWidget {
         18,
         14,
         18,
-        MediaQuery.of(context).padding.bottom + 16,
+        AppTheme.bottomSheetSafePadding(context, extra: 20),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
