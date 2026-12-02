@@ -284,16 +284,20 @@ class SummaryCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 6),
-              Text(
-                'perlu diselesaikan',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
-                  color: textMuted,
+              Expanded(
+                child: Text(
+                  'perlu diselesaikan',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w500,
+                    color: textMuted,
+                  ),
                 ),
               ),
-              const Spacer(),
-              if (critical > 0)
+              if (critical > 0) ...[
+                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
@@ -327,6 +331,7 @@ class SummaryCard extends StatelessWidget {
                     ],
                   ),
                 ),
+              ],
             ],
           ),
 
@@ -638,13 +643,11 @@ class SummaryCard extends StatelessWidget {
                     ),
                   ),
                   onPressed: () {
-                    showDialog(
-                      context: context,
-                      builder: (_) => RecordAbsenceDialog(
-                        subjectId: subject.id,
-                        totalMeetings: subject.totalMeetings,
-                        defaultMeetingNumber: briefing.nextMeetingNumber,
-                      ),
+                    RecordAbsenceDialog.show(
+                      context,
+                      subjectId: subject.id,
+                      totalMeetings: subject.totalMeetings,
+                      defaultMeetingNumber: briefing.nextMeetingNumber,
                     );
                   },
                   icon: Icon(

@@ -894,11 +894,26 @@ void main() {
       expect(find.text('Isi Presensi (P1)'), findsOneWidget);
       expect(find.text('Fokus Tugas Ini'), findsOneWidget);
 
-      // Tap 'Isi Presensi (P1)' -> opens RecordAbsenceDialog prefilled at P1
+      // Tap 'Isi Presensi (P1)' -> opens RecordAbsenceDialog editorial bottom sheet prefilled at P1
+      await tester.binding.setSurfaceSize(const Size(360, 800));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpAndSettle();
+
       await tester.tap(find.text('Isi Presensi (P1)'));
       await tester.pumpAndSettle();
       expect(find.text('Catat Presensi Perkuliahan'), findsOneWidget);
       expect(find.text('Ke-1'), findsOneWidget);
+      expect(find.text('Simpan Presensi (Hadir)'), findsOneWidget);
+
+      // Switch status to 'Sakit' -> accent & CTA button update dynamically
+      await tester.tap(find.text('Sakit'));
+      await tester.pumpAndSettle();
+      expect(find.text('Simpan Presensi (Sakit)'), findsOneWidget);
+
+      // Save attendance record -> persists into SubjectProvider
+      await tester.tap(find.text('Simpan Presensi (Sakit)'));
+      await tester.pumpAndSettle();
+      expect(subjectProvider.getSubjectById('sub-briefing-1')?.totalAbsences, 1);
 
       await tester.runAsync(() async {
         await Hive.close();

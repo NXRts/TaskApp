@@ -632,14 +632,12 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
 
             return InkWell(
               onTap: () {
-                showDialog(
-                  context: context,
-                  builder: (_) => RecordAbsenceDialog(
-                    subjectId: currentSubject.id,
-                    totalMeetings: currentSubject.totalMeetings,
-                    defaultMeetingNumber: meetingNum,
-                    initialRecord: record,
-                  ),
+                RecordAbsenceDialog.show(
+                  context,
+                  subjectId: currentSubject.id,
+                  totalMeetings: currentSubject.totalMeetings,
+                  defaultMeetingNumber: meetingNum,
+                  initialRecord: record,
                 );
               },
               borderRadius: BorderRadius.circular(8),
@@ -684,12 +682,10 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
             ),
             InkWell(
               onTap: () {
-                showDialog(
-                  context: context,
-                  builder: (_) => RecordAbsenceDialog(
-                    subjectId: currentSubject.id,
-                    totalMeetings: currentSubject.totalMeetings,
-                  ),
+                RecordAbsenceDialog.show(
+                  context,
+                  subjectId: currentSubject.id,
+                  totalMeetings: currentSubject.totalMeetings,
                 );
               },
               child: Text(
@@ -823,13 +819,11 @@ class _SubjectDetailScreenState extends State<SubjectDetailScreen> {
                       icon: Icon(Icons.edit_outlined, size: 18, color: textSecondary),
                       tooltip: 'Edit Catatan',
                       onPressed: () {
-                        showDialog(
-                          context: context,
-                          builder: (_) => RecordAbsenceDialog(
-                            subjectId: currentSubject.id,
-                            totalMeetings: currentSubject.totalMeetings,
-                            initialRecord: rec,
-                          ),
+                        RecordAbsenceDialog.show(
+                          context,
+                          subjectId: currentSubject.id,
+                          totalMeetings: currentSubject.totalMeetings,
+                          initialRecord: rec,
                         );
                       },
                     ),
