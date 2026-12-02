@@ -253,21 +253,21 @@ class _FinanceScreenState extends State<FinanceScreen> {
     final remainingToday = finance.remainingToday;
     final daysRemaining = finance.daysRemainingInMonth;
 
-    const indonesianMonths = [
-      'Januari',
-      'Februari',
-      'Maret',
-      'April',
+    const shortIndonesianMonths = [
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
       'Mei',
-      'Juni',
-      'Juli',
-      'Agustus',
-      'September',
-      'Oktober',
-      'November',
-      'Desember'
+      'Jun',
+      'Jul',
+      'Agu',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
     ];
-    final currentMonthName = indonesianMonths[DateTime.now().month - 1];
+    final currentMonthShort = shortIndonesianMonths[DateTime.now().month - 1];
 
     double progress = 0.0;
     if (status == 'neutral') {
@@ -300,28 +300,38 @@ class _FinanceScreenState extends State<FinanceScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
-                children: [
-                  Icon(statusIcon, size: 16, color: statusColor),
-                  const SizedBox(width: 6),
-                  Text(
-                    statusTitle.toUpperCase(),
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.6,
-                      color: statusColor,
+              Expanded(
+                child: Row(
+                  children: [
+                    Icon(statusIcon, size: 15, color: statusColor),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        statusTitle.toUpperCase(),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 0.5,
+                          color: statusColor,
+                        ),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
+              const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3.5),
                 decoration: BoxDecoration(
                   color: isDark ? AppTheme.darkSurface : AppTheme.lightBg,
                   borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: isDark ? AppTheme.darkBorder : AppTheme.lightBorder,
+                    width: 0.7,
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -335,7 +345,7 @@ class _FinanceScreenState extends State<FinanceScreen> {
                     ),
                     const SizedBox(width: 4),
                     Text(
-                      '$daysRemaining hari tersisa di $currentMonthName',
+                      'Sisa $daysRemaining hari • $currentMonthShort',
                       style: TextStyle(
                         fontSize: 10.5,
                         fontWeight: FontWeight.w600,
@@ -457,17 +467,21 @@ class _FinanceScreenState extends State<FinanceScreen> {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
-                'KANTONG SALDO & DOMPET',
-                style: TextStyle(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  color: textMuted,
+              Expanded(
+                child: Text(
+                  'KANTONG SALDO & DOMPET',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 0.8,
+                    color: textMuted,
+                  ),
                 ),
               ),
+              const SizedBox(width: 8),
               Text(
                 'Total: ${_currencyFormat.format(total)}',
                 style: TextStyle(
@@ -617,37 +631,44 @@ class _FinanceScreenState extends State<FinanceScreen> {
                         ]
                       : null,
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      tabs[i]['icon'] as IconData,
-                      size: 14,
-                      color: isSelected
-                          ? (isDark
-                              ? AppTheme.darkAccent
-                              : AppTheme.brandCobalt)
-                          : (isDark
-                              ? const Color(0xFF8E95A5)
-                              : AppTheme.lightTextMuted),
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      tabs[i]['label'] as String,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight:
-                            isSelected ? FontWeight.w700 : FontWeight.w500,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        tabs[i]['icon'] as IconData,
+                        size: 14,
                         color: isSelected
                             ? (isDark
-                                ? Colors.white
-                                : AppTheme.lightTextPrimary)
+                                ? AppTheme.darkAccent
+                                : AppTheme.brandCobalt)
                             : (isDark
                                 ? const Color(0xFF8E95A5)
                                 : AppTheme.lightTextMuted),
                       ),
-                    ),
-                  ],
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          tabs[i]['label'] as String,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight:
+                                isSelected ? FontWeight.w700 : FontWeight.w500,
+                            color: isSelected
+                                ? (isDark
+                                    ? Colors.white
+                                    : AppTheme.lightTextPrimary)
+                                : (isDark
+                                    ? const Color(0xFF8E95A5)
+                                    : AppTheme.lightTextMuted),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -806,14 +827,17 @@ class _FinanceScreenState extends State<FinanceScreen> {
         SliverToBoxAdapter(
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              children: [
-                _buildFilterChip('Semua', 'all', isDark),
-                const SizedBox(width: 8),
-                _buildFilterChip('Pengeluaran', 'expense', isDark),
-                const SizedBox(width: 8),
-                _buildFilterChip('Pemasukan', 'income', isDark),
-              ],
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                children: [
+                  _buildFilterChip('Semua', 'all', isDark),
+                  const SizedBox(width: 8),
+                  _buildFilterChip('Pengeluaran', 'expense', isDark),
+                  const SizedBox(width: 8),
+                  _buildFilterChip('Pemasukan', 'income', isDark),
+                ],
+              ),
             ),
           ),
         ),
