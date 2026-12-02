@@ -400,5 +400,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(financeProvider.transactions, isEmpty);
+
+    // Verify neutral status ('SALDO BELUM DIATUR') on a narrow 340px mobile screen never overflows
+    await financeProvider.updateWalletBalance('cash', 0.0);
+    await tester.binding.setSurfaceSize(const Size(340, 800));
+    await tester.pumpAndSettle();
+    expect(find.text('SALDO BELUM DIATUR'), findsOneWidget);
   });
 }

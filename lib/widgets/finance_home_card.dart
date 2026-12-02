@@ -133,14 +133,18 @@ class FinanceHomeCard extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Text(
-                        '•  Sisa: ${currencyFormat.format(remainingToday >= 0 ? remainingToday : 0)}',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w500,
-                          color: remainingToday >= 0
-                              ? statusColor
-                              : AppTheme.urgentRose,
+                      Flexible(
+                        child: Text(
+                          '•  Sisa: ${currencyFormat.format(remainingToday >= 0 ? remainingToday : 0)}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w500,
+                            color: remainingToday >= 0
+                                ? statusColor
+                                : AppTheme.urgentRose,
+                          ),
                         ),
                       ),
                     ],

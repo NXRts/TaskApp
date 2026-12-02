@@ -231,44 +231,23 @@ class SummaryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Section Label & Today's Kuliah + SKS Pills
+          // Section Label & SKS Pill
           Row(
             children: [
               Expanded(
                 child: Text(
-                  'BRIEFING KAMPUS & BEBAN TUGAS',
+                  'BEBAN TUGAS & AKADEMIK',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: 1.0,
+                    letterSpacing: 0.9,
                     color: textMuted,
                   ),
                 ),
               ),
-              if (briefing.todayClasses.isNotEmpty) ...[
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: accentCol.withValues(alpha: isDark ? 0.16 : 0.10),
-                    borderRadius: BorderRadius.circular(6),
-                    border: Border.all(
-                      color: accentCol.withValues(alpha: 0.30),
-                      width: 0.8,
-                    ),
-                  ),
-                  child: Text(
-                    '${briefing.todayClasses.length} Kuliah Hari Ini',
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      color: accentCol,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 6),
-              ],
+              const SizedBox(width: 8),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
@@ -477,6 +456,46 @@ class SummaryCard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'BRIEFING KAMPUS',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.9,
+                  color: textMuted,
+                ),
+              ),
+            ),
+            if (briefing.todayClasses.isNotEmpty) ...[
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                decoration: BoxDecoration(
+                  color: accentCol.withValues(alpha: isDark ? 0.16 : 0.10),
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: accentCol.withValues(alpha: 0.30),
+                    width: 0.8,
+                  ),
+                ),
+                child: Text(
+                  '${briefing.todayClasses.length} Kuliah Hari Ini',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: accentCol,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 8),
         if (subject != null)
           InkWell(
             borderRadius: BorderRadius.circular(10),
