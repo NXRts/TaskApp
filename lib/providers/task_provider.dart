@@ -108,17 +108,75 @@ class TaskProvider with ChangeNotifier {
     notifyListeners();
   }
 
+  bool _matchesStatusAndSearch(
+    TaskItem task,
+    DateTime todayStart,
+    DateTime todayEnd,
+  ) {
+    if (_filterCategory != null && task.category != _filterCategory) {
+      return false;
+    }
+
+    if (_searchQuery.isNotEmpty) {
+      final titleMatch = task.title.toLowerCase().contains(_searchQuery);
+      final descMatch = task.description.toLowerCase().contains(_searchQuery);
+      if (!titleMatch && !descMatch) return false;
+    }
+
+    switch (_filterStatus) {
+      case TaskFilterStatus.all:
+        return true;
+      case TaskFilterStatus.today:
+        return !task.isCompleted &&
+            task.dueDate.isAfter(todayStart.subtract(const Duration(seconds: 1))) &&
+            task.dueDate.isBefore(todayEnd.add(const Duration(seconds: 1)));
+      case TaskFilterStatus.upcoming:
+        return !task.isCompleted && task.dueDate.isAfter(todayEnd);
+      case TaskFilterStatus.overdue:
+        return task.isOverdue;
+      case TaskFilterStatus.completed:
+        return task.isCompleted;
+    }
+  }
+
+  /// Counts tasks matching [subjectId] (or all subjects when `null`) while
+  /// respecting active category, search query, status tab, and selected TaskType.
+  int countTasksForSubjectOption(String? subjectId) {
+    final now = DateTime.now();
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    return _tasks.where((task) {
+      if (subjectId != null && task.subjectId != subjectId) return false;
+      if (_filterTaskType != null && task.taskType != _filterTaskType) {
+        return false;
+      }
+      return _matchesStatusAndSearch(task, todayStart, todayEnd);
+    }).length;
+  }
+
+  /// Counts tasks matching [taskType] (or all types when `null`) while
+  /// respecting active category, search query, status tab, and selected Subject.
+  int countTasksForTaskTypeOption(TaskType? taskType) {
+    final now = DateTime.now();
+    final todayStart = DateTime(now.year, now.month, now.day);
+    final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
+
+    return _tasks.where((task) {
+      if (_selectedSubjectId != null && task.subjectId != _selectedSubjectId) {
+        return false;
+      }
+      if (taskType != null && task.taskType != taskType) return false;
+      return _matchesStatusAndSearch(task, todayStart, todayEnd);
+    }).length;
+  }
+
   List<TaskItem> get filteredTasks {
     final now = DateTime.now();
     final todayStart = DateTime(now.year, now.month, now.day);
     final todayEnd = DateTime(now.year, now.month, now.day, 23, 59, 59);
 
     final filtered = _tasks.where((task) {
-      // Category filter
-      if (_filterCategory != null && task.category != _filterCategory) {
-        return false;
-      }
-
       // Subject filter
       if (_selectedSubjectId != null && task.subjectId != _selectedSubjectId) {
         return false;
@@ -129,28 +187,7 @@ class TaskProvider with ChangeNotifier {
         return false;
       }
 
-      // Search query
-      if (_searchQuery.isNotEmpty) {
-        final titleMatch = task.title.toLowerCase().contains(_searchQuery);
-        final descMatch = task.description.toLowerCase().contains(_searchQuery);
-        if (!titleMatch && !descMatch) return false;
-      }
-
-      // Status filter
-      switch (_filterStatus) {
-        case TaskFilterStatus.all:
-          return true;
-        case TaskFilterStatus.today:
-          return !task.isCompleted &&
-              task.dueDate.isAfter(todayStart.subtract(const Duration(seconds: 1))) &&
-              task.dueDate.isBefore(todayEnd.add(const Duration(seconds: 1)));
-        case TaskFilterStatus.upcoming:
-          return !task.isCompleted && task.dueDate.isAfter(todayEnd);
-        case TaskFilterStatus.overdue:
-          return task.isOverdue;
-        case TaskFilterStatus.completed:
-          return task.isCompleted;
-      }
+      return _matchesStatusAndSearch(task, todayStart, todayEnd);
     }).toList();
 
     // Apply sorting

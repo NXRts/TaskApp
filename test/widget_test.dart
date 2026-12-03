@@ -960,6 +960,12 @@ void main() {
 
       final futureDue = DateTime.now().add(const Duration(days: 2));
       await subjectProvider.addSubject(
+        Subject(id: 'sub-logika', name: 'Logika Informatika', colorValue: 0xFF6366F1),
+      );
+      await subjectProvider.addSubject(
+        Subject(id: 'sub-pti', name: 'Pengantar Teknologi Informasi', colorValue: 0xFF14B8A6),
+      );
+      await subjectProvider.addSubject(
         Subject(id: 'sub-os', name: 'Sistem Operasi', colorValue: 0xFF3B82F6),
       );
       await subjectProvider.addSubject(
@@ -997,7 +1003,8 @@ void main() {
         ),
       );
 
-      await tester.binding.setSurfaceSize(const Size(800, 1200));
+      // Test on a narrow 360px mobile viewport to verify zero horizontal overflow
+      await tester.binding.setSurfaceSize(const Size(360, 1100));
       addTearDown(() => tester.binding.setSurfaceSize(null));
 
       await tester.pumpWidget(
@@ -1015,23 +1022,33 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      // Initially all 3 tasks are visible
+      // Initially compact pills 'Semua Matkul (4)' & 'Jenis Tugas' and all 3 tasks are visible
+      expect(find.text('Semua Matkul (4)'), findsOneWidget);
+      expect(find.text('Jenis Tugas'), findsOneWidget);
       expect(find.text('Modul Linux Kernel'), findsOneWidget);
       expect(find.text('Kuis Scheduling CPU'), findsOneWidget);
       expect(find.text('Praktikum SQL Join'), findsOneWidget);
-      expect(find.text('Reset Filter'), findsNothing);
+      expect(find.byKey(const ValueKey('reset_contextual_filter_btn')), findsNothing);
 
-      // 1. Tap 'Sistem Operasi' subject filter chip -> hides 'Praktikum SQL Join'
-      await tester.tap(find.text('Sistem Operasi').first);
+      // 1. Tap compact 'Semua Matkul (4)' pill -> opens Subject Filter Sheet -> select 'Sistem Operasi'
+      await tester.tap(find.text('Semua Matkul (4)'));
+      await tester.pumpAndSettle();
+      expect(find.text('Filter Mata Kuliah'), findsOneWidget);
+
+      await tester.tap(find.text('Sistem Operasi').last);
       await tester.pumpAndSettle();
 
       expect(taskProvider.selectedSubjectId, 'sub-os');
       expect(find.text('Modul Linux Kernel'), findsOneWidget);
       expect(find.text('Kuis Scheduling CPU'), findsOneWidget);
       expect(find.text('Praktikum SQL Join'), findsNothing);
-      expect(find.text('Reset Filter'), findsOneWidget);
+      expect(find.byKey(const ValueKey('reset_contextual_filter_btn')), findsOneWidget);
 
-      // 2. Also tap 'Praktikum' TaskType chip -> combines Subject + TaskType filter
+      // 2. Tap compact 'Jenis Tugas' pill -> opens 2-column TaskType Sheet -> select 'Praktikum'
+      await tester.tap(find.text('Jenis Tugas'));
+      await tester.pumpAndSettle();
+      expect(find.text('Filter Jenis Tugas'), findsOneWidget);
+
       await tester.tap(find.text('Praktikum'));
       await tester.pumpAndSettle();
 
@@ -1040,12 +1057,14 @@ void main() {
       expect(find.text('Kuis Scheduling CPU'), findsNothing);
       expect(find.text('Praktikum SQL Join'), findsNothing);
 
-      // 3. Tap 'Reset Filter' -> clears both Subject and TaskType filters
-      await tester.tap(find.text('Reset Filter'));
+      // 3. Tap 'Reset' button -> clears both Subject and TaskType filters back to compact defaults
+      await tester.tap(find.byKey(const ValueKey('reset_contextual_filter_btn')));
       await tester.pumpAndSettle();
 
       expect(taskProvider.selectedSubjectId, isNull);
       expect(taskProvider.filterTaskType, isNull);
+      expect(find.text('Semua Matkul (4)'), findsOneWidget);
+      expect(find.text('Jenis Tugas'), findsOneWidget);
       expect(find.text('Modul Linux Kernel'), findsOneWidget);
       expect(find.text('Kuis Scheduling CPU'), findsOneWidget);
       expect(find.text('Praktikum SQL Join'), findsOneWidget);

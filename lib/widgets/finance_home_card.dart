@@ -87,12 +87,16 @@ class FinanceHomeCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Text(
-                        'Safe-to-Spend Hari Ini',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          color: textMuted,
+                      Flexible(
+                        child: Text(
+                          'Safe-to-Spend Hari Ini',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: textMuted,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 6),
