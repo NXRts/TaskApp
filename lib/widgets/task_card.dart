@@ -606,48 +606,52 @@ class _TaskCardState extends State<TaskCard>
                     // Quiet Top Metadata Row (Subject dot + Name + Deadline)
                     Row(
                       children: [
-                        if (task.category == TaskCategory.academic && subject != null) ...[
-                          Container(
-                            width: 6.5,
-                            height: 6.5,
-                            decoration: BoxDecoration(
-                              color: subject.color,
-                              shape: BoxShape.circle,
-                            ),
+                        Expanded(
+                          child: Row(
+                            children: [
+                              if (task.category == TaskCategory.academic && subject != null) ...[
+                                Container(
+                                  width: 6.5,
+                                  height: 6.5,
+                                  decoration: BoxDecoration(
+                                    color: subject.color,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 5),
+                                Flexible(
+                                  child: Text(
+                                    task.taskType != TaskType.individual &&
+                                            task.taskType != TaskType.general
+                                        ? '${subject.name} • ${task.typeLabel}'
+                                        : subject.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w600,
+                                      color: isDark ? const Color(0xFFD1D5DB) : const Color(0xFF4B5563),
+                                    ),
+                                  ),
+                                ),
+                              ] else ...[
+                                Flexible(
+                                  child: Text(
+                                    'Pribadi',
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w500,
+                                      color: textSecondary,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
-                          const SizedBox(width: 5),
-                          Flexible(
-                            child: Text(
-                              subject.name,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w600,
-                                color: isDark ? const Color(0xFFD1D5DB) : const Color(0xFF4B5563),
-                              ),
-                            ),
-                          ),
-                          if (task.taskType != TaskType.individual &&
-                              task.taskType != TaskType.general) ...[
-                            const SizedBox(width: 4),
-                            Text(
-                              '• ${task.typeLabel}',
-                              style: TextStyle(fontSize: 10.5, color: textSecondary),
-                            ),
-                          ],
-                        ] else ...[
-                          Text(
-                            'Pribadi',
-                            style: TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w500,
-                              color: textSecondary,
-                            ),
-                          ),
-                        ],
-
-                        const Spacer(),
+                        ),
+                        const SizedBox(width: 8),
 
                         // Deadline pill / text
                         Text(
