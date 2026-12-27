@@ -23,6 +23,7 @@ import 'package:taskapp/widgets/timetable_matrix_view.dart';
 import 'package:taskapp/screens/calendar_screen.dart';
 import 'package:taskapp/services/schedule_export_service.dart';
 import 'package:taskapp/services/task_reminder_service.dart';
+import 'package:taskapp/utils/date_formatter.dart';
 import 'package:taskapp/widgets/wallpaper_schedule_widget.dart';
 
 void main() {
@@ -1204,6 +1205,109 @@ void main() {
         lessThanOrEqualTo(800.0 - 48.0 - 20.0),
         reason: 'Buat Tugas must clear the 48dp Android navigation bar by at least 20dp',
       );
+
+      await tester.runAsync(() async {
+        await Hive.close();
+        if (await tempDir.exists()) {
+          await tempDir.delete(recursive: true);
+        }
+      });
+    });
+  });
+
+  group('Completed Task Timestamp Formatting & UI', () {
+    test('DateFormatter formats relative completion days and Indonesian date/time', () {
+      final now = DateTime(2026, 12, 27, 16, 22);
+      expect(DateFormatter.formatCompletedRelative(null, now: now), 'Selesai');
+      expect(
+        DateFormatter.formatCompletedRelative(
+          DateTime(2026, 12, 27, 8, 5),
+          now: now,
+        ),
+        'Selesai hari ini',
+      );
+      expect(
+        DateFormatter.formatCompletedRelative(
+          DateTime(2026, 12, 26, 23, 50),
+          now: now,
+        ),
+        'Selesai 1 hari lalu',
+      );
+      expect(
+        DateFormatter.formatCompletedRelative(
+          DateTime(2026, 11, 21, 14, 30),
+          now: now,
+        ),
+        'Selesai 36 hari lalu',
+      );
+      expect(
+        DateFormatter.formatIndonesianDayDateTime(
+          DateTime(2026, 12, 27, 16, 22),
+        ),
+        'Minggu, 27 Des 2026 • 16:22',
+      );
+    });
+
+    testWidgets('TaskCard and TaskDetailModal show completion time instead of Terlewat', (tester) async {
+      late Directory tempDir;
+      late StorageService storageService;
+      late SubjectProvider subjectProvider;
+      late TaskProvider taskProvider;
+
+      await tester.runAsync(() async {
+        tempDir = await Directory.systemTemp.createTemp('taskapp_completed_ui_test_');
+        Hive.init(tempDir.path);
+        for (final boxName in [
+          StorageService.tasksBoxName,
+          StorageService.subjectsBoxName,
+          StorageService.settingsBoxName,
+          StorageService.financeBoxName,
+          StorageService.financeTransactionsBoxName,
+          StorageService.financeLoansBoxName,
+        ]) {
+          await Hive.openBox(boxName, bytes: Uint8List(0));
+        }
+        storageService = StorageService();
+        await storageService.init(customPath: tempDir.path);
+        await storageService.setTaskRemindersEnabled(false);
+        subjectProvider = SubjectProvider(storageService);
+        taskProvider = TaskProvider(storageService);
+      });
+
+      final completedAt = DateTime.now().subtract(const Duration(days: 3));
+      final completedTask = TaskItem(
+        id: 'done-task-1',
+        title: 'Membuat Video EAP',
+        dueDate: DateTime.now().subtract(const Duration(days: 36)),
+        isCompleted: true,
+        completedAt: completedAt,
+      );
+      await tester.runAsync(() => taskProvider.addTask(completedTask));
+
+      await tester.pumpWidget(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider.value(value: subjectProvider),
+            ChangeNotifierProvider.value(value: taskProvider),
+          ],
+          child: MaterialApp(
+            home: Scaffold(
+              body: TaskCard(task: completedTask),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('Selesai 3 hari lalu'), findsOneWidget);
+      expect(find.textContaining('Terlewat'), findsNothing);
+
+      await tester.tap(find.text('Membuat Video EAP'));
+      await tester.pumpAndSettle();
+
+      final expectedDetail =
+          'Selesai 3 hari lalu • ${DateFormatter.formatIndonesianDayDateTime(completedAt)}';
+      expect(find.text(expectedDetail), findsOneWidget);
 
       await tester.runAsync(() async {
         await Hive.close();
