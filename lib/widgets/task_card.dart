@@ -653,9 +653,15 @@ class _TaskCardState extends State<TaskCard>
                         ),
                         const SizedBox(width: 8),
 
-                        // Deadline pill / text
+                        // Deadline or completion status text
                         Text(
-                          DateFormatter.formatDeadlineCountdown(task.dueDate),
+                          task.isCompleted
+                              ? DateFormatter.formatCompletedRelative(
+                                  task.completedAt,
+                                )
+                              : DateFormatter.formatDeadlineCountdown(
+                                  task.dueDate,
+                                ),
                           style: TextStyle(
                             fontSize: 11,
                             fontWeight: (task.isOverdue || task.timeLeft.inHours <= 24) && !task.isCompleted

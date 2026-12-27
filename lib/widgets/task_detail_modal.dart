@@ -39,6 +39,12 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
     }
     buffer.writeln(
         '⏰ Tenggat: ${DateFormatter.formatFullDate(task.dueDate)} (${DateFormatter.formatTime(task.dueDate)})');
+    if (task.isCompleted) {
+      final completedLabel = task.completedAt != null
+          ? '${DateFormatter.formatCompletedRelative(task.completedAt)} (${DateFormatter.formatIndonesianDayDateTime(task.completedAt!)})'
+          : 'Selesai';
+      buffer.writeln('✅ Status: $completedLabel');
+    }
     buffer.writeln('📌 Tipe: ${task.typeLabel}');
 
     if (task.subtasks.isNotEmpty) {
@@ -263,6 +269,32 @@ class _TaskDetailModalState extends State<TaskDetailModal> {
                 ),
               ],
             ),
+
+            if (currentTask.isCompleted) ...[
+              const SizedBox(height: 6),
+              Row(
+                children: [
+                  const Icon(
+                    Icons.check_circle_outline_rounded,
+                    size: 14,
+                    color: AppTheme.successSage,
+                  ),
+                  const SizedBox(width: 5),
+                  Expanded(
+                    child: Text(
+                      currentTask.completedAt != null
+                          ? '${DateFormatter.formatCompletedRelative(currentTask.completedAt)} • ${DateFormatter.formatIndonesianDayDateTime(currentTask.completedAt!)}'
+                          : 'Selesai (waktu penyelesaian tidak tercatat)',
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                        color: AppTheme.successSage,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
 
             if (currentTask.description.isNotEmpty) ...[
               const SizedBox(height: 12),

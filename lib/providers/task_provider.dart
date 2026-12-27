@@ -383,6 +383,7 @@ class TaskProvider with ChangeNotifier {
       );
       task.subtasks.add(newSub);
       task.isCompleted = false;
+      task.completedAt = null;
       await _storageService.saveTask(task);
       loadTasks();
     }

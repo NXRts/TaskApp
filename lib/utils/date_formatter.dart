@@ -5,6 +5,31 @@ class DateFormatter {
   static final DateFormat _shortDateFormat = DateFormat('d MMM');
   static final DateFormat _timeFormat = DateFormat('HH:mm');
 
+  static const List<String> _indonesianDays = [
+    'Senin',
+    'Selasa',
+    'Rabu',
+    'Kamis',
+    'Jumat',
+    'Sabtu',
+    'Minggu',
+  ];
+
+  static const List<String> _indonesianMonths = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
+  ];
+
   static String formatFullDate(DateTime dateTime) {
     return _dayDateFormat.format(dateTime);
   }
@@ -15,6 +40,31 @@ class DateFormatter {
 
   static String formatTime(DateTime dateTime) {
     return _timeFormat.format(dateTime);
+  }
+
+  /// Formats date and time in Indonesian: `Minggu, 27 Des 2026 • 16:22`.
+  static String formatIndonesianDayDateTime(DateTime dateTime) {
+    final dayName = _indonesianDays[dateTime.weekday - 1];
+    final monthName = _indonesianMonths[dateTime.month - 1];
+    return '$dayName, ${dateTime.day} $monthName ${dateTime.year} • ${formatTime(dateTime)}';
+  }
+
+  /// Formats how many days ago a completed task was finished.
+  static String formatCompletedRelative(
+    DateTime? completedAt, {
+    DateTime? now,
+  }) {
+    if (completedAt == null) return 'Selesai';
+    final reference = now ?? DateTime.now();
+    final todayDate = DateTime(reference.year, reference.month, reference.day);
+    final completedDate =
+        DateTime(completedAt.year, completedAt.month, completedAt.day);
+    final daysAgo = todayDate.difference(completedDate).inDays;
+
+    if (daysAgo <= 0) {
+      return 'Selesai hari ini';
+    }
+    return 'Selesai $daysAgo hari lalu';
   }
 
   static String formatDeadlineCountdown(DateTime dueDate) {
