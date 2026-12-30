@@ -1,34 +1,35 @@
-# TaskApp v2.10.1 — Completed Task Timestamps & Compact Home Filter Pickers
+# TaskApp v2.11.0 — Papan Catatan & Sticky Notes Offline
 
-> **TaskApp v2.10.1** memperbaiki tampilan status waktu pada tugas yang sudah selesai agar menampilkan kapan tugas tersebut diselesaikan (bukan label "Terlewat"), serta menyempurnakan baris filter Beranda menjadi **Pilihan Filter Ringkas Mata Kuliah & Jenis Tugas** yang jauh lebih rapi dan nyaman digunakan.
+> **TaskApp v2.11.0** menghadirkan halaman khusus **Catatan & Sticky Notes** untuk menyimpan pengumuman dosen, ide tugas/skripsi, rumus cepat, hingga daftar belanja kos lengkap dengan **checklist interaktif**, **6 palet warna kertas**, **pin catatan**, dan konversi 1-ketuk menjadi **Tugas Formal**—tetap **100% Offline-First** dan terintegrasi ke *Full-State JSON Backup*.
 >
-> Pembaruan ini ditandatangani dengan **Keystore Resmi Permanen** (`taskapp-release.jks`), sehingga Anda dapat **langsung mengunduh berkas APK dan menekan "Update" tanpa perlu mencopot aplikasi sebelumnya. Seluruh data perkuliahan, tugas, lampiran, presensi, setelan Ambient Sounds, statistik belajar, dan buku kas FinTrack Anda tetap aman 100%**.
+> Pembaruan ini ditandatangani dengan **Keystore Resmi Permanen** (`taskapp-release.jks`), sehingga Anda dapat **langsung mengunduh berkas APK dan menekan "Update" tanpa perlu mencopot aplikasi sebelumnya. Seluruh data perkuliahan, tugas, lampiran, presensi, catatan sticky notes, setelan Ambient Sounds, statistik belajar, dan buku kas FinTrack Anda tetap aman 100%**.
 
 ---
 
-## ✨ Apa yang Baru di Versi 2.10.1 (Changelog)
+## ✨ Apa yang Baru di Versi 2.11.0 (Changelog)
 
-### 1. ✅ Stempel Waktu Penyelesaian Tugas (`TaskCard` & `TaskDetailModal`)
+### 1. 📝 Papan Catatan & Sticky Notes (`NotesScreen` & `NoteEditorModal`)
 
-- **Menghilangkan Label "Terlewat" pada Tugas Selesai**:
-  - Kartu tugas di tab **Selesai** kini menampilkan informasi relatif waktu penyelesaian seperti **`Selesai hari ini`** atau **`Selesai N hari lalu`** (`DateFormatter.formatCompletedRelative`) alih-alih `Terlewat N hari`.
-- **Detail Hari, Tanggal & Jam di Modal Detail Tugas**:
-  - Saat membuka detail tugas yang sudah selesai, kini tampil baris khusus berwarna hijau bertuliskan **`Selesai N hari lalu • Hari, DD Bln YYYY • HH:mm`** (contoh: `Selesai 3 hari lalu • Kamis, 24 Des 2026 • 14:30`).
-  - Informasi status penyelesaian tersebut juga disertakan saat menyalin ringkasan tugas ke clipboard, serta fallback aman untuk tugas lama yang diselesaikan sebelum pencatatan `completedAt`.
+- **Akses 1-Ketuk dari Beranda**:
+  - Ikon **Sticky Note** baru di kanan atas *header* Beranda lengkap dengan *badge* jumlah catatan aktif, tanpa memadati bilah navigasi bawah 5 tab.
+- **Tampilan Papan Grid 2 Kolom & Daftar**:
+  - Tata letak *masonry* 2 kolom yang berimbang sesuai tinggi catatan (bebas *clipping*) dan tombol pengubah ke tampilan daftar di *AppBar*.
+  - Bagian terpisah **`DISEMATKAN`** dan **`CATATAN LAINNYA`** sehingga catatan penting selalu muncul paling atas.
+- **6 Palet Warna Kertas Editorial & Checklist Interaktif**:
+  - Pilih warna (*Kuning Hangat, Biru Fokus, Hijau Tenang, Merah Muda, Ungu Ide, Netral*) yang otomatis menyesuaikan *Dark Mode* dan *Light Mode*.
+  - Tambahkan **Checklist Cepat** di dalam catatan yang dapat langsung dicentang dari papan utama maupun di dalam editor.
+- **Kategori, Tautan Mata Kuliah, Pencarian & Konversi ke Tugas**:
+  - Saring catatan berdasarkan **`Semua`**, **`Disematkan`**, **`Umum`**, **`Kuliah`**, **`Ide`**, dan **`Daftar`** (desain chip seragam dengan filter Beranda & bebas terpotong di tepi layar), serta pencarian instan berdasarkan judul, isi, kategori, maupun isi checklist.
+  - Menu aksi kartu 1-ketuk: **`Sematkan di Atas`**, **`Salin Teks`**, **`Jadikan Tugas`** (membuka modal tugas baru dengan judul, deskripsi, mata kuliah, dan sub-tugas terisi otomatis), serta **`Hapus`** dengan tombol **`Urungkan`** (*Undo*).
 
-### 2. 🗂️ Pilihan Filter Ringkas Mata Kuliah & Jenis Tugas di Beranda (`HomeScreen`)
+### 2. 💾 Persistensi Hive & Backup JSON Menyeluruh (`StorageService`)
 
-- **Compact Picker Pills (`Semua Matkul` & `Jenis Tugas`)**:
-  - Menggantikan deretan _chip_ horizontal yang panjang dengan dua pil pemilih ringkas yang membuka _bottom sheet_ pemilih **Mata Kuliah** (lengkap dengan indikator titik warna) dan **Jenis Tugas** (_Praktikum, Kuis, Kelompok, UTS / UAS, Individu_), serta tombol ikon cepat **`Reset Filter`**.
-
-### 3. 📖 Pembaruan Dokumentasi (`README.md`)
-
-- Sinkronisasi struktur berkas proyek (`lib/`) dan daftar fitur terbaru di `README.md`.
+- Seluruh Sticky Notes tersimpan secara lokal di Hive dan ikut diekspor/dipulihkan melalui fitur **Ekspor & Impor Cadangan JSON** di menu Profil & Pengaturan.
 
 ---
 
 ## 📲 Panduan Instalasi & Pembaruan
 
-1. Unduh berkas **`TaskApp-v2.10.1.apk`** dari daftar **Assets** di bawah.
+1. Unduh berkas **`TaskApp-v2.11.0.apk`** dari daftar **Assets** di bawah.
 2. Buka berkas APK di ponsel Android Anda dan pilih tombol **"Update"**.
-3. Aplikasi akan langsung terbarukan ke **v2.10.1**. Seluruh data tugas, lampiran berkas, catatan akademik, statistik belajar, dan keuangan Anda tetap utuh 100%.
+3. Aplikasi akan langsung terbarukan ke **v2.11.0**. Seluruh data tugas, lampiran berkas, catatan sticky notes, statistik belajar, dan keuangan Anda tetap utuh 100%.

@@ -30,6 +30,8 @@
 - **Lampiran Kamera, Galeri, PDF & Tautan (100% Offline)**:
   - Ambil foto catatan papan tulis langsung dari **Kamera**, pilih multi-foto dari **Galeri**, lampirkan berkas **PDF Soal/Materi**, atau simpan tautan URL (Google Drive, LMS/Spada, Zoom).
   - Dilengkapi **Penampil Gambar Interaktif** (_pinch-to-zoom_ & _pan_) serta **Pembaca PDF Tersemat** langsung di dalam aplikasi tanpa internet.
+- **Papan Catatan & Sticky Notes (_Offline Sticky Notes Board_)**:
+  - Simpan catatan cepat non-deadline (_pengumuman dosen, ide proyek, rumus cepat, daftar belanja kos_) lengkap dengan **6 palet warna kertas**, **checklist interaktif**, tautan **Mata Kuliah**, fitur **Sematkan (_Pin_)**, pencarian, tampilan **Grid 2 Kolom / Daftar**, serta konversi 1-ketuk **`Jadikan Tugas`**.
 
 ### 2. Fokus Belajar: Timer Pomodoro, Multi-Track Ambient Sounds & Statistik Akademik
 
@@ -99,6 +101,7 @@ lib/
 │   └── user_profile.dart                     # Model profil akademik mahasiswa
 ├── providers/
 │   ├── finance_provider.dart                 # State management FinTrack & kalkulasi Safe-to-Spend
+│   ├── note_provider.dart                    # State management Sticky Notes, pin, filter & checklist
 │   ├── settings_provider.dart                # State management tema, profil, pengingat & statistik fokus
 │   ├── subject_provider.dart                 # State management mata kuliah, SKS & presensi
 │   └── task_provider.dart                    # State management tugas, filter, pencarian & sinkronisasi alarm
@@ -109,6 +112,7 @@ lib/
 │   ├── finance_screen.dart                   # Layar utama FinTrack Mahasiswa
 │   ├── home_screen.dart                      # Beranda, briefing kampus, filter ringkas & daftar tugas
 │   ├── main_screen.dart                      # Shell navigasi bawah 5 tab utama & FAB kontekstual
+│   ├── notes_screen.dart                     # Papan Catatan & Sticky Notes 2-kolom dengan checklist
 │   ├── pomodoro_screen.dart                  # Menu Fokus: tab Timer Pomodoro, Ambient Sounds & Statistik
 │   ├── profile_settings_screen.dart          # Pengaturan profil, uji alarm, backup JSON & dukungan kreator
 │   ├── schedule_export_screen.dart           # Studio ekspor Wallpaper 9:16 PNG & dokumen PDF A4
