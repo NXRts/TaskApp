@@ -10,6 +10,7 @@ import '../models/finance_envelope.dart';
 import '../models/finance_loan.dart';
 import '../models/finance_settings.dart';
 import '../models/pomodoro_session_record.dart';
+import '../models/note_item.dart';
 
 class StorageService {
   static final StorageService _instance = StorageService._internal();
@@ -230,6 +231,57 @@ class StorageService {
     final current = getPomodoroSessionRecords();
     current.insert(0, record);
     await savePomodoroSessionRecords(current);
+  }
+
+  // --- STICKY NOTES & QUICK NOTES ---
+  static const String keyStickyNotes = 'sticky_notes_v1';
+
+  List<NoteItem> getNotes() {
+    try {
+      final raw = _settingsBox.get(keyStickyNotes);
+      if (raw is List) {
+        final list = <NoteItem>[];
+        for (final item in raw) {
+          if (item is Map) {
+            list.add(NoteItem.fromMap(item));
+          }
+        }
+        list.sort((a, b) {
+          if (a.isPinned != b.isPinned) {
+            return a.isPinned ? -1 : 1;
+          }
+          return b.updatedAt.compareTo(a.updatedAt);
+        });
+        return list;
+      }
+      return [];
+    } catch (e) {
+      debugPrint('Error getting sticky notes: $e');
+      return [];
+    }
+  }
+
+  Future<void> saveNotes(List<NoteItem> notes) async {
+    await _settingsBox.put(
+      keyStickyNotes,
+      notes.map((n) => n.toMap()).toList(),
+    );
+  }
+
+  Future<void> saveNote(NoteItem note) async {
+    final current = getNotes();
+    final idx = current.indexWhere((n) => n.id == note.id);
+    if (idx != -1) {
+      current[idx] = note;
+    } else {
+      current.insert(0, note);
+    }
+    await saveNotes(current);
+  }
+
+  Future<void> deleteNote(String id) async {
+    final current = getNotes()..removeWhere((n) => n.id == id);
+    await saveNotes(current);
   }
 
   // --- AMBIENT ZEN SOUNDSCAPES PREFERENCES ---
@@ -500,6 +552,9 @@ class StorageService {
 
     final financeSettings = getFinanceSettings().toMap();
 
+    final notes = getNotes();
+    final notesList = notes.map((n) => n.toMap()).toList();
+
     final totalSubtasks = tasks.fold<int>(0, (sum, t) => sum + t.subtasks.length);
     final completedTasks = tasks.where((t) => t.isCompleted).length;
     final totalSks = subjects.fold<int>(0, (sum, s) => sum + s.creditHours);
@@ -515,6 +570,7 @@ class StorageService {
         'completed_tasks_count': completedTasks,
         'pending_tasks_count': tasksList.length - completedTasks,
         'subtasks_count': totalSubtasks,
+        'notes_count': notesList.length,
         'completed_pomodoro_sessions': pomodoroSessions,
         'total_focus_minutes': pomodoroSessions * 25,
         'finance_transactions_count': transactionsList.length,
@@ -532,6 +588,7 @@ class StorageService {
       },
       'subjects': subjectsList,
       'tasks': tasksList,
+      'notes': notesList,
       'finance_wallets': walletsList,
       'finance_transactions': transactionsList,
       'finance_envelopes': envelopesList,
@@ -552,6 +609,7 @@ class StorageService {
 
       final hasKnownSection = decoded.containsKey('subjects') ||
           decoded.containsKey('tasks') ||
+          decoded.containsKey('notes') ||
           decoded.containsKey('user_profile') ||
           decoded.containsKey('settings') ||
           decoded.containsKey('is_dark_mode') ||
@@ -683,6 +741,17 @@ class StorageService {
         await saveFinanceSettings(
           FinanceSettings.fromMap(decoded['finance_settings'] as Map),
         );
+      }
+
+      // 6. Pulihkan Sticky Notes & Catatan
+      if (decoded.containsKey('notes') && decoded['notes'] is List) {
+        final restoredNotes = <NoteItem>[];
+        for (final n in decoded['notes']) {
+          if (n is Map && n['id'] != null) {
+            restoredNotes.add(NoteItem.fromMap(n));
+          }
+        }
+        await saveNotes(restoredNotes);
       }
 
       await _settingsBox.put(keyHasSeeded, true);

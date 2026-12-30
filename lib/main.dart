@@ -9,6 +9,7 @@ import 'providers/task_provider.dart';
 import 'providers/subject_provider.dart';
 import 'providers/settings_provider.dart';
 import 'providers/finance_provider.dart';
+import 'providers/note_provider.dart';
 import 'screens/main_screen.dart';
 import 'utils/app_theme.dart';
 
@@ -52,6 +53,9 @@ void main() async {
         ),
         ChangeNotifierProvider<FinanceProvider>(
           create: (_) => FinanceProvider(storageService),
+        ),
+        ChangeNotifierProvider<NoteProvider>(
+          create: (_) => NoteProvider(storageService),
         ),
       ],
       child: const TaskApp(),

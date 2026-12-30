@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/task_provider.dart';
 import '../providers/subject_provider.dart';
+import '../providers/note_provider.dart';
 import '../services/storage_service.dart';
 import '../services/task_reminder_service.dart';
 import 'schedule_export_screen.dart';
@@ -710,10 +711,12 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                       final taskProv = Provider.of<TaskProvider>(context, listen: false);
                                       final subProv = Provider.of<SubjectProvider>(context, listen: false);
                                       final settingsProv = Provider.of<SettingsProvider>(context, listen: false);
+                                      final noteProv = Provider.of<NoteProvider>(context, listen: false);
 
                                       taskProv.loadTasks();
                                       subProv.loadSubjects();
                                       settingsProv.reloadSettings();
+                                      noteProv.loadNotes();
 
                                       final restoredProfile = settingsProv.profile;
                                       setState(() {
