@@ -6,10 +6,13 @@ import '../models/task.dart';
 import '../providers/subject_provider.dart';
 import '../providers/task_provider.dart';
 import '../providers/settings_provider.dart';
+import '../providers/note_provider.dart';
+import '../services/storage_service.dart';
 import '../widgets/summary_card.dart';
 import '../widgets/finance_home_card.dart';
 import '../widgets/task_card.dart';
 import '../widgets/add_task_modal.dart';
+import 'notes_screen.dart';
 import 'profile_settings_screen.dart';
 import '../utils/app_theme.dart';
 
@@ -51,6 +54,11 @@ class _HomeScreenState extends State<HomeScreen> {
     final now = DateTime.now();
     final formattedDate = DateFormat('EEEE, d MMMM yyyy').format(now);
 
+    int notesCount = 0;
+    try {
+      notesCount = Provider.of<NoteProvider>(context).totalCount;
+    } catch (_) {}
+
     return Scaffold(
       body: SafeArea(
         child: CustomScrollView(
@@ -82,6 +90,71 @@ class _HomeScreenState extends State<HomeScreen> {
                         const SizedBox(width: 8),
                         Row(
                           children: [
+                            Stack(
+                              clipBehavior: Clip.none,
+                              children: [
+                                IconButton(
+                                  key: const ValueKey('home_notes_btn'),
+                                  visualDensity: VisualDensity.compact,
+                                  icon: Icon(
+                                    Icons.sticky_note_2_outlined,
+                                    size: 19.5,
+                                    color: textSecondary,
+                                  ),
+                                  tooltip: 'Catatan & Sticky Notes',
+                                  onPressed: () {
+                                    NoteProvider? noteProvider;
+                                    try {
+                                      noteProvider = Provider.of<NoteProvider>(
+                                        context,
+                                        listen: false,
+                                      );
+                                    } catch (_) {}
+
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => noteProvider != null
+                                            ? const NotesScreen()
+                                            : ChangeNotifierProvider<NoteProvider>(
+                                                create: (_) => NoteProvider(
+                                                  StorageService.instance,
+                                                ),
+                                                child: const NotesScreen(),
+                                              ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                                if (notesCount > 0)
+                                  Positioned(
+                                    right: 4,
+                                    top: 4,
+                                    child: IgnorePointer(
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 4,
+                                          vertical: 1,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFF59E0B),
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                        ),
+                                        child: Text(
+                                          notesCount > 99 ? '99+' : '$notesCount',
+                                          style: const TextStyle(
+                                            fontSize: 8.5,
+                                            fontWeight: FontWeight.w800,
+                                            color: Colors.white,
+                                            height: 1.1,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
                             IconButton(
                               visualDensity: VisualDensity.compact,
                               icon: Icon(

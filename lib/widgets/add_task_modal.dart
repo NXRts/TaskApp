@@ -15,8 +15,20 @@ import 'add_subject_dialog.dart';
 class AddTaskModal extends StatefulWidget {
   final TaskItem? initialTask;
   final DateTime? initialDueDate;
+  final String? initialTitle;
+  final String? initialDescription;
+  final String? initialSubjectId;
+  final List<String>? initialSubtasks;
 
-  const AddTaskModal({super.key, this.initialTask, this.initialDueDate});
+  const AddTaskModal({
+    super.key,
+    this.initialTask,
+    this.initialDueDate,
+    this.initialTitle,
+    this.initialDescription,
+    this.initialSubjectId,
+    this.initialSubtasks,
+  });
 
   @override
   State<AddTaskModal> createState() => _AddTaskModalState();
@@ -61,17 +73,21 @@ class _AddTaskModalState extends State<AddTaskModal> {
       _attachments.addAll(task.attachments);
       _showAdvanced = task.attachments.isNotEmpty || (task.notes != null && task.notes!.isNotEmpty);
     } else {
-      _titleController = TextEditingController();
-      _descController = TextEditingController();
+      _titleController = TextEditingController(text: widget.initialTitle ?? '');
+      _descController = TextEditingController(text: widget.initialDescription ?? '');
       _attachmentController = TextEditingController();
       _notesController = TextEditingController();
       _category = TaskCategory.academic;
+      _selectedSubjectId = widget.initialSubjectId;
       _priority = TaskPriority.medium;
       _taskType = TaskType.individual;
       _dueDate = widget.initialDueDate ?? DateTime.now().add(const Duration(days: 1));
       _dueTime = widget.initialDueDate != null
           ? TimeOfDay(hour: widget.initialDueDate!.hour, minute: widget.initialDueDate!.minute)
           : const TimeOfDay(hour: 23, minute: 59);
+      if (widget.initialSubtasks != null && widget.initialSubtasks!.isNotEmpty) {
+        _subtasks.addAll(widget.initialSubtasks!);
+      }
     }
   }
 
