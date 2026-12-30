@@ -22,6 +22,12 @@ class NotesScreen extends StatefulWidget {
 
 class _NotesScreenState extends State<NotesScreen> {
   final TextEditingController _searchController = TextEditingController();
+  final Map<String, GlobalKey> _categoryChipKeys = {};
+
+  GlobalKey _chipKeyFor(String? cat) {
+    final keyName = cat ?? '__all__';
+    return _categoryChipKeys.putIfAbsent(keyName, () => GlobalKey());
+  }
 
   @override
   void dispose() {
@@ -156,115 +162,72 @@ class _NotesScreenState extends State<NotesScreen> {
           children: [
             // Search & Category Filter Header
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 10, 16, 8),
-              child: Column(
-                children: [
-                  Container(
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? AppTheme.darkSurface
-                          : AppTheme.lightSurface,
-                      borderRadius: BorderRadius.circular(9),
-                      border: Border.all(color: borderCol, width: 0.8),
+              padding: const EdgeInsets.fromLTRB(16, 10, 16, 10),
+              child: Container(
+                height: 40,
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? AppTheme.darkSurface
+                      : AppTheme.lightSurface,
+                  borderRadius: BorderRadius.circular(9),
+                  border: Border.all(color: borderCol, width: 0.8),
+                ),
+                child: TextField(
+                  controller: _searchController,
+                  onChanged: noteProvider.setSearchQuery,
+                  style: TextStyle(fontSize: 13, color: textPrimary),
+                  decoration: InputDecoration(
+                    hintText: 'Cari catatan, pengumuman, ide, checklist...',
+                    hintStyle:
+                        TextStyle(fontSize: 12.5, color: textSecondary),
+                    prefixIcon: Icon(
+                      Icons.search,
+                      size: 18,
+                      color: textSecondary,
                     ),
-                    child: TextField(
-                      controller: _searchController,
-                      onChanged: noteProvider.setSearchQuery,
-                      style: TextStyle(fontSize: 13, color: textPrimary),
-                      decoration: InputDecoration(
-                        hintText: 'Cari catatan, pengumuman, ide, checklist...',
-                        hintStyle:
-                            TextStyle(fontSize: 12.5, color: textSecondary),
-                        prefixIcon: Icon(
-                          Icons.search,
-                          size: 18,
-                          color: textSecondary,
-                        ),
-                        suffixIcon: _searchController.text.isNotEmpty
-                            ? IconButton(
-                                icon: Icon(
-                                  Icons.close,
-                                  size: 16,
-                                  color: textSecondary,
-                                ),
-                                onPressed: () {
-                                  _searchController.clear();
-                                  noteProvider.setSearchQuery('');
-                                },
-                              )
-                            : null,
-                        border: InputBorder.none,
-                        contentPadding:
-                            const EdgeInsets.symmetric(vertical: 10),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    physics: const BouncingScrollPhysics(
-                      parent: AlwaysScrollableScrollPhysics(),
-                    ),
-                    child: Row(
-                      children: filterTabs.map((cat) {
-                        final label = cat ?? 'Semua';
-                        final isSelected = noteProvider.filterCategory == cat;
-                        return Padding(
-                          padding: const EdgeInsets.only(right: 6),
-                          child: GestureDetector(
-                            onTap: () => noteProvider.setFilterCategory(cat),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? accentCol.withValues(
-                                        alpha: isDark ? 0.18 : 0.12,
-                                      )
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(7),
-                                border: Border.all(
-                                  color: isSelected ? accentCol : borderCol,
-                                  width: 0.8,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  if (cat == 'Disematkan') ...[
-                                    Icon(
-                                      Icons.push_pin_rounded,
-                                      size: 12,
-                                      color: isSelected
-                                          ? accentCol
-                                          : textSecondary,
-                                    ),
-                                    const SizedBox(width: 4),
-                                  ],
-                                  Text(
-                                    label,
-                                    style: TextStyle(
-                                      fontSize: 11.5,
-                                      fontWeight: isSelected
-                                          ? FontWeight.w700
-                                          : FontWeight.w500,
-                                      color: isSelected
-                                          ? accentCol
-                                          : textSecondary,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                    suffixIcon: _searchController.text.isNotEmpty
+                        ? IconButton(
+                            icon: Icon(
+                              Icons.close,
+                              size: 16,
+                              color: textSecondary,
                             ),
-                          ),
-                        );
-                      }).toList(),
-                    ),
+                            onPressed: () {
+                              _searchController.clear();
+                              noteProvider.setSearchQuery('');
+                            },
+                          )
+                        : null,
+                    border: InputBorder.none,
+                    contentPadding:
+                        const EdgeInsets.symmetric(vertical: 10),
                   ),
-                ],
+                ),
+              ),
+            ),
+            SizedBox(
+              width: double.infinity,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(
+                  parent: AlwaysScrollableScrollPhysics(),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  children: [
+                    for (var i = 0; i < filterTabs.length; i++) ...[
+                      if (i > 0) const SizedBox(width: 6),
+                      _buildCategoryFilterChip(
+                        category: filterTabs[i],
+                        noteProvider: noteProvider,
+                        isDark: isDark,
+                        borderCol: borderCol,
+                        textSecondary: textSecondary,
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
 
@@ -330,6 +293,72 @@ class _NotesScreenState extends State<NotesScreen> {
                         ],
                       ),
                     ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCategoryFilterChip({
+    required String? category,
+    required NoteProvider noteProvider,
+    required bool isDark,
+    required Color borderCol,
+    required Color textSecondary,
+  }) {
+    final label = category ?? 'Semua';
+    final isSelected = noteProvider.filterCategory == category;
+    final selectedBg = isDark
+        ? AppTheme.darkAccent.withValues(alpha: 0.15)
+        : AppTheme.lightAccent;
+    final selectedBorder =
+        isDark ? AppTheme.darkAccent : AppTheme.lightAccent;
+    final selectedText = isDark ? AppTheme.darkAccent : Colors.white;
+    final chipKey = _chipKeyFor(category);
+
+    return GestureDetector(
+      key: chipKey,
+      onTap: () {
+        noteProvider.setFilterCategory(category);
+        final chipContext = chipKey.currentContext;
+        if (chipContext != null) {
+          Scrollable.ensureVisible(
+            chipContext,
+            alignment: 0.5,
+            duration: const Duration(milliseconds: 280),
+            curve: Curves.easeOutCubic,
+          );
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(
+          color: isSelected ? selectedBg : Colors.transparent,
+          borderRadius: BorderRadius.circular(6),
+          border: Border.all(
+            color: isSelected ? selectedBorder : borderCol,
+            width: 0.8,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (category == 'Disematkan') ...[
+              Icon(
+                Icons.push_pin_rounded,
+                size: 12,
+                color: isSelected ? selectedText : textSecondary,
+              ),
+              const SizedBox(width: 4),
+            ],
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w400,
+                color: isSelected ? selectedText : textSecondary,
+              ),
             ),
           ],
         ),
